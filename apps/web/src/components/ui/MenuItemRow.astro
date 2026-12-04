@@ -1,0 +1,95 @@
+---
+import { formatIdr } from "@chikopi/shared";
+import Badge from "./Badge.astro";
+
+export interface Props {
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  priceIdr: number;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  isAvailable: boolean;
+  isFeatured?: boolean;
+  showAddButton?: boolean;
+}
+
+const {
+  id,
+  slug,
+  name,
+  shortDescription,
+  priceIdr,
+  imageUrl,
+  imageAlt,
+  isAvailable,
+  isFeatured = false,
+  showAddButton = true,
+} = Astro.props;
+
+const detailHref = `/menu/${slug}`;
+---
+
+<article
+  class={`flex items-start gap-3.5 border-b border-hairline py-4 ${!isAvailable ? "opacity-65" : ""}`}
+>
+  <a href={detailHref} class="shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-subtle">
+    {
+      imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={imageAlt || name}
+          width={88}
+          height={88}
+          loading="lazy"
+          decoding="async"
+          class="h-[88px] w-[88px] object-cover"
+        />
+      ) : (
+        <div class="flex h-[88px] w-[88px] items-center justify-center text-xs text-ink-muted">
+          ChiKopi
+        </div>
+      )
+    }
+  </a>
+
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
+    <div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a
+          href={detailHref}
+          class="font-sans text-base font-semibold text-ink hover:text-accent transition-colors"
+        >
+          {name}
+        </a>
+        {isFeatured && <Badge tone="info">Signature</Badge>}
+        {!isAvailable && <Badge tone="danger">Habis Hari Ini</Badge>}
+      </div>
+      <p class="mt-1 line-clamp-2 text-sm text-ink-secondary">{shortDescription}</p>
+    </div>
+
+    <div class="mt-1 flex items-center justify-between gap-2">
+      <span class="tabular-nums text-sm font-semibold text-ink">
+        {formatIdr(priceIdr)}
+      </span>
+
+      {
+        showAddButton && (
+          <button
+            type="button"
+            disabled={!isAvailable}
+            data-add-to-cart
+            data-product-id={id}
+            data-product-name={name}
+            data-product-price={priceIdr}
+            aria-label={`Tambah ${name} ke pre-order`}
+            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface text-lg font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            +
+          </button>
+        )
+      }
+    </div>
+  </div>
+</article>

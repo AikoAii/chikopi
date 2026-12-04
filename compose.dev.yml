@@ -1,0 +1,25 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: chikopi-mysql-dev
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-chikopi_dev_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chikopi}
+      MYSQL_USER: ${MYSQL_USER:-chikopi_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-chikopi_dev_pass}
+      TZ: Asia/Jakarta
+    ports:
+      - "3306:3306"
+    volumes:
+      - chikopi_mysql_dev:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-chikopi_dev_root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  chikopi_mysql_dev:

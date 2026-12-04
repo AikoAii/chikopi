@@ -3,6 +3,7 @@ import { Elysia } from "elysia";
 import { verifyCsrfOrigin } from "./middleware/csrf.js";
 import { logger, resolveRequestId } from "./middleware/request-id.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { catalogRoutes } from "./modules/catalog/catalog.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { AppError } from "./shared/errors.js";
@@ -45,7 +46,8 @@ export function createApp() {
     })
     .use(healthRoutes)
     .use(authRoutes)
-    .use(uploadsRoutes);
+    .use(uploadsRoutes)
+    .use(catalogRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;

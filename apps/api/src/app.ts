@@ -10,6 +10,7 @@ import { ordersRoutes } from "./modules/orders/orders.routes.js";
 import { promotionsRoutes } from "./modules/promotions/promotions.routes.js";
 import { settingsRoutes } from "./modules/settings/settings.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
+import { usersRoutes } from "./modules/users/users.routes.js";
 import { AppError } from "./shared/errors.js";
 import { fail } from "./shared/response.js";
 
@@ -55,7 +56,8 @@ export function createApp() {
     .use(ordersRoutes)
     .use(promotionsRoutes)
     .use(contentRoutes)
-    .use(settingsRoutes);
+    .use(settingsRoutes)
+    .use(usersRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;

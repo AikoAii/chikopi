@@ -1,0 +1,151 @@
+---
+import EmptyState from "../../components/ui/EmptyState.astro";
+import MenuItemRow from "../../components/ui/MenuItemRow.astro";
+import PublicLayout from "../../layouts/PublicLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+import { type PublicProductSummary, fetchBootstrapSafe } from "../../lib/public-api.js";
+
+interface CategoryDto {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+}
+
+const kategori = Astro.url.searchParams.get("kategori")?.trim() ?? "";
+const q = Astro.url.searchParams.get("q")?.trim() ?? "";
+
+const [bootstrap, categories, products] = await Promise.all([
+  fetchBootstrapSafe(),
+  apiFetch<CategoryDto[]>("/api/v1/public/categories").catch(() => [] as CategoryDto[]),
+  apiFetch<PublicProductSummary[]>(
+    `/api/v1/public/products?limit=100${kategori ? `&category=${encodeURIComponent(kategori)}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`,
+  ).catch(() => [] as PublicProductSummary[]),
+]);
+
+const settings = bootstrap.settings;
+const seo = bootstrap.seo.menu;
+const cafeName = settings?.cafeName ?? "ChiKopi";
+const showAdd = settings?.preorderEnabled ?? true;
+
+// Group products by category for editorial index view
+const grouped = new Map<string, { name: string; items: PublicProductSummary[] }>();
+for (const p of products) {
+  const existing = grouped.get(p.categorySlug);
+  if (existing) {
+    existing.items.push(p);
+  } else {
+    grouped.set(p.categorySlug, { name: p.categoryName, items: [p] });
+  }
+}
+---
+
+<PublicLayout
+  title={seo?.metaTitle ?? `Daftar Menu — ${cafeName}`}
+  description={seo?.metaDescription ?? `Jelajahi kopi, minuman, dan pastry di ${cafeName}.`}
+  canonicalUrl={seo?.canonicalUrl ?? `${Astro.url.origin}/menu`}
+  ogImageUrl={seo?.ogImageUrl ?? undefined}
+  noIndex={Boolean(q) || (seo?.noIndex ?? false)}
+  isOpenNow={bootstrap.openStatus.isOpenNow}
+  statusLabel={bootstrap.openStatus.statusLabel}
+  cafeName={cafeName}
+>
+  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-12 md:px-6 lg:px-8">
+    <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Daftar Menu</h1>
+    <p class="mt-2 text-sm text-ink-secondary">
+      Pilih minuman atau pastry favoritmu. Ketuk item untuk melihat varian dan detail.
+    </p>
+
+    <!-- Search Bar -->
+    <form method="get" action="/menu" class="mt-6 flex gap-2">
+      {kategori && <input type="hidden" name="kategori" value={kategori} />}
+      <label for="menu-search" class="sr-only">Cari menu</label>
+      <input
+        id="menu-search"
+        type="search"
+        name="q"
+        value={q}
+        placeholder="Cari kopi, matcha, croissant..."
+        class="min-h-[44px] flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted"
+      />
+      <button
+        type="submit"
+        class="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-5 text-sm font-semibold text-ink-inverse hover:bg-accent-hover"
+      >
+        Cari
+      </button>
+    </form>
+
+    <!-- Sticky Category Chips -->
+    <div
+      class="sticky top-14 z-20 -mx-4 mt-5 flex gap-2 overflow-x-auto border-b border-hairline bg-canvas/95 px-4 py-3 backdrop-blur-sm md:mx-0 md:px-0"
+    >
+      <a
+        href={q ? `/menu?q=${encodeURIComponent(q)}` : "/menu"}
+        class={`shrink-0 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+          !kategori
+            ? "bg-accent text-ink-inverse"
+            : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+        }`}
+      >
+        Semua
+      </a>
+      {
+        categories.map((cat) => {
+          const active = kategori === cat.slug;
+          const href = `/menu?kategori=${encodeURIComponent(cat.slug)}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+          return (
+            <a
+              href={href}
+              class={`shrink-0 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+                active
+                  ? "bg-accent text-ink-inverse"
+                  : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+              }`}
+            >
+              {cat.name}
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <!-- Menu List -->
+    <div class="mt-8 space-y-10">
+      {
+        products.length === 0 ? (
+          <EmptyState
+            title={q ? `Menu "${q}" tidak ditemukan` : "Belum ada menu tersedia"}
+            description="Coba kata kunci lain atau lihat semua kategori menu kami."
+            actionLabel="Tampilkan Semua Menu"
+            actionHref="/menu"
+          />
+        ) : (
+          [...grouped.entries()].map(([, group]) => (
+            <section>
+              <h2 class="font-display text-xl font-semibold text-ink border-b border-hairline pb-2">
+                {group.name}
+              </h2>
+              <div class="grid gap-x-8 md:grid-cols-2">
+                {group.items.map((item) => (
+                  <MenuItemRow
+                    id={item.id}
+                    slug={item.slug}
+                    name={item.name}
+                    shortDescription={item.shortDescription}
+                    priceIdr={item.basePriceIdr}
+                    imageUrl={item.primaryImage?.imageUrl}
+                    imageAlt={item.primaryImage?.altText}
+                    isAvailable={item.isAvailable}
+                    isFeatured={item.isFeatured}
+                    showAddButton={showAdd}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
+        )
+      }
+    </div>
+  </section>
+</PublicLayout>

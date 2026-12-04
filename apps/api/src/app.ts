@@ -1,0 +1,43 @@
+import { ERROR_CODES } from "@chikopi/shared";
+import { Elysia } from "elysia";
+import { logger, resolveRequestId } from "./middleware/request-id.js";
+import { healthRoutes } from "./modules/health/health.routes.js";
+import { AppError } from "./shared/errors.js";
+import { fail } from "./shared/response.js";
+
+export function createApp() {
+  return new Elysia()
+    .derive(({ request, set }) => {
+      const requestId = resolveRequestId(request.headers);
+      set.headers["X-Request-Id"] = requestId;
+      const reqLogger = logger.child({ requestId });
+      return { requestId, log: reqLogger };
+    })
+    .onError(({ code, error, set, requestId, log }) => {
+      const reqId = requestId ?? `req_${crypto.randomUUID()}`;
+      set.headers["X-Request-Id"] = reqId;
+
+      if (error instanceof AppError) {
+        set.status = error.statusCode;
+        return fail(error.code, error.message, reqId, error.details);
+      }
+
+      if (code === "NOT_FOUND") {
+        set.status = 404;
+        return fail(ERROR_CODES.NOT_FOUND, "Endpoint tidak ditemukan", reqId);
+      }
+
+      if (code === "VALIDATION") {
+        set.status = 400;
+        return fail(ERROR_CODES.VALIDATION_ERROR, "Permintaan tidak valid", reqId);
+      }
+
+      const activeLog = log ?? logger;
+      activeLog.error({ err: error, requestId: reqId }, "Unhandled server error");
+      set.status = 500;
+      return fail(ERROR_CODES.INTERNAL_ERROR, "Terjadi kesalahan internal server", reqId);
+    })
+    .use(healthRoutes);
+}
+
+export type App = ReturnType<typeof createApp>;

@@ -1,0 +1,237 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import Badge from "../components/ui/Badge.astro";
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalUrl?: string;
+  ogImageUrl?: string;
+  noIndex?: boolean;
+  isOpenNow?: boolean;
+  statusLabel?: string;
+  announcementText?: string | null;
+  cafeName?: string;
+}
+
+const {
+  title,
+  description = "ChiKopi — Coffee café dengan kopi pilihan, minuman segar, dan pastry hangat setiap hari.",
+  canonicalUrl,
+  ogImageUrl,
+  noIndex = false,
+  isOpenNow,
+  statusLabel,
+  announcementText,
+  cafeName = "ChiKopi",
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const navItems = [
+  { label: "Menu", href: "/menu" },
+  { label: "Promo", href: "/promo" },
+  { label: "Tentang", href: "/tentang" },
+  { label: "Galeri", href: "/galeri" },
+  { label: "Kontak", href: "/kontak" },
+];
+
+const mobileBottomItems = [
+  { label: "Beranda", href: "/" },
+  { label: "Menu", href: "/menu" },
+  { label: "Promo", href: "/promo" },
+  { label: "Lokasi", href: "/kontak" },
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-canvas text-ink">
+    <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+
+    {
+      announcementText && (
+        <div class="border-b border-hairline bg-accent-soft px-4 py-2 text-center text-xs font-medium text-accent-hover">
+          {announcementText}
+        </div>
+      )
+    }
+
+    <header class="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+      <div class="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <a href="/" class="font-display text-xl font-semibold tracking-tight text-ink">
+            {cafeName}
+          </a>
+          {
+            typeof isOpenNow === "boolean" && (
+              <Badge tone={isOpenNow ? "success" : "neutral"} class="hidden sm:inline-flex">
+                {statusLabel || (isOpenNow ? "Buka" : "Tutup")}
+              </Badge>
+            )
+          }
+        </div>
+
+        <nav aria-label="Navigasi utama" class="hidden items-center gap-6 md:flex">
+          {
+            navItems.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <a
+                  href={item.href}
+                  class={`text-sm font-medium transition-colors ${
+                    active ? "text-accent underline underline-offset-4" : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <button
+          id="mobile-menu-open"
+          type="button"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink hover:bg-subtle md:hidden"
+        >
+          <span aria-hidden="true" class="text-lg">☰</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer (lightweight vanilla JS) -->
+    <div
+      id="mobile-nav-drawer"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu navigasi"
+      class="fixed inset-0 z-50 md:hidden"
+    >
+      <button
+        id="mobile-menu-backdrop"
+        type="button"
+        tabindex="-1"
+        aria-label="Tutup menu navigasi"
+        class="fixed inset-0 bg-ink/40 border-0 p-0"
+      />
+      <div class="relative z-10 ml-auto flex h-full w-72 flex-col bg-surface p-5 shadow-[var(--shadow-overlay)]">
+        <div class="flex items-center justify-between border-b border-hairline pb-3">
+          <span class="font-display text-lg font-semibold text-ink">{cafeName}</span>
+          <button
+            id="mobile-menu-close"
+            type="button"
+            aria-label="Tutup menu"
+            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink-secondary hover:bg-subtle"
+          >
+            ✕
+          </button>
+        </div>
+        <nav aria-label="Navigasi mobile" class="mt-4 flex flex-col gap-1">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                class="flex min-h-[44px] items-center rounded-[var(--radius-md)] px-3 text-base font-medium text-ink hover:bg-subtle"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+
+    <main id="main-content" class="flex-1 pb-20 md:pb-0">
+      <slot />
+    </main>
+
+    <slot name="floating-cart" />
+
+    <!-- Mobile Thumb-Zone Bottom Bar -->
+    <nav
+      aria-label="Navigasi cepat bawah"
+      class="fixed right-0 bottom-0 left-0 z-30 border-t border-hairline bg-canvas/95 backdrop-blur-sm shadow-[var(--shadow-sticky)] md:hidden pb-[env(safe-area-inset-bottom)]"
+    >
+      <div class="grid grid-cols-4">
+        {
+          mobileBottomItems.map((item) => {
+            const active =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class={`flex min-h-[48px] items-center justify-center text-xs font-semibold transition-colors ${
+                  active ? "text-accent" : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </div>
+    </nav>
+
+    <footer class="border-t border-hairline bg-subtle/50 py-10 text-sm text-ink-secondary">
+      <div class="mx-auto flex max-w-[1160px] flex-col justify-between gap-6 px-4 md:flex-row md:items-center md:px-6 lg:px-8">
+        <div>
+          <p class="font-display text-lg font-semibold text-ink">{cafeName}</p>
+          <p class="mt-1 text-xs text-ink-muted">Kopi, minuman, dan pastry hangat setiap hari.</p>
+        </div>
+        <div class="flex flex-wrap gap-5 text-xs font-medium">
+          <a href="/menu" class="hover:text-ink">Menu</a>
+          <a href="/promo" class="hover:text-ink">Promo</a>
+          <a href="/tentang" class="hover:text-ink">Tentang</a>
+          <a href="/kontak" class="hover:text-ink">Kontak</a>
+          <a href="/kebijakan-privasi" class="hover:text-ink">Kebijakan Privasi</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const openBtn = document.getElementById("mobile-menu-open");
+        const closeBtn = document.getElementById("mobile-menu-close");
+        const backdrop = document.getElementById("mobile-menu-backdrop");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (!openBtn || !closeBtn || !backdrop || !drawer) return;
+
+        const close = () => {
+          drawer.setAttribute("hidden", "");
+          openBtn.setAttribute("aria-expanded", "false");
+          openBtn.focus();
+        };
+
+        openBtn.addEventListener("click", () => {
+          drawer.removeAttribute("hidden");
+          openBtn.setAttribute("aria-expanded", "true");
+          closeBtn.focus();
+        });
+        closeBtn.addEventListener("click", close);
+        backdrop.addEventListener("click", close);
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !drawer.hasAttribute("hidden")) close();
+        });
+      })();
+    </script>
+  </body>
+</html>

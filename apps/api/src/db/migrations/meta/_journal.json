@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1796395088425,
+      "tag": "0000_elite_kinsey_walden",
+      "breakpoints": true
+    }
+  ]
+}

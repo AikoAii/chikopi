@@ -1,0 +1,127 @@
+---
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
+import PublicLayout from "../layouts/PublicLayout.astro";
+import { apiFetch } from "../lib/api-client.js";
+import { type ContentBlockDto, fetchBootstrapSafe } from "../lib/public-api.js";
+
+const [bootstrap, orderingBlock] = await Promise.all([
+  fetchBootstrapSafe(),
+  apiFetch<ContentBlockDto>("/api/v1/public/content/ordering_info").catch(() => null),
+]);
+
+const settings = bootstrap.settings;
+const seo = bootstrap.seo.contact;
+const cafeName = settings?.cafeName ?? "ChiKopi";
+const todayDay = bootstrap.openStatus.todayHours?.day;
+const orderingBody =
+  typeof orderingBlock?.contentJson?.body === "string" ? orderingBlock.contentJson.body : null;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  name: cafeName,
+  url: Astro.url.origin,
+  ...(settings?.phoneNumber ? { telephone: settings.phoneNumber } : {}),
+  ...(settings?.address && !settings.address.includes("belum dikonfigurasi")
+    ? { address: settings.address }
+    : {}),
+};
+---
+
+<PublicLayout
+  title={seo?.metaTitle ?? `Lokasi, Jam Buka & Kontak — ${cafeName}`}
+  description={seo?.metaDescription ?? `Alamat, jam operasional, dan kontak resmi ${cafeName}.`}
+  canonicalUrl={seo?.canonicalUrl ?? `${Astro.url.origin}/kontak`}
+  ogImageUrl={seo?.ogImageUrl ?? undefined}
+  noIndex={seo?.noIndex ?? false}
+  isOpenNow={bootstrap.openStatus.isOpenNow}
+  statusLabel={bootstrap.openStatus.statusLabel}
+  cafeName={cafeName}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Lokasi & Kontak</h1>
+      <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"}>
+        {bootstrap.openStatus.statusLabel}
+      </Badge>
+    </div>
+
+    {
+      settings?.holidayNotice && (
+        <div class="mt-4 rounded-[var(--radius-md)] border border-[var(--color-status-warning)] bg-[var(--color-status-warning-bg)] px-4 py-3 text-sm text-[var(--color-status-warning-text)]">
+          {settings.holidayNotice}
+        </div>
+      )
+    }
+
+    <div class="mt-8 grid gap-8 md:grid-cols-12">
+      <!-- Left: Address & Direct Contact -->
+      <div class="space-y-6 md:col-span-6">
+        <div class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
+          <h2 class="font-display text-xl font-semibold text-ink">Alamat</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+            {settings?.address ?? "Alamat belum dikonfigurasi."}
+          </p>
+          {settings?.addressNotes && (
+            <p class="mt-1 text-xs text-ink-muted">{settings.addressNotes}</p>
+          )}
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            {settings?.googleMapsUrl && (
+              <Button href={settings.googleMapsUrl} variant="primary" size="md">
+                Buka di Google Maps
+              </Button>
+            )}
+            {settings?.whatsappNumber && (
+              <Button
+                href={`https://wa.me/${settings.whatsappNumber}`}
+                variant="secondary"
+                size="md"
+              >
+                Chat WhatsApp
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {
+          orderingBody && (
+            <div class="rounded-[var(--radius-lg)] border border-hairline bg-subtle/40 p-6">
+              <h2 class="font-display text-xl font-semibold text-ink">Informasi Pemesanan</h2>
+              <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{orderingBody}</p>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Right: 7-Day Operating Hours -->
+      <div class="md:col-span-6">
+        <div class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
+          <h2 class="font-display text-xl font-semibold text-ink">Jam Operasional (WIB)</h2>
+          <dl class="mt-4 divide-y divide-hairline text-sm">
+            {
+              (settings?.operatingHoursJson ?? []).map((h) => {
+                const isToday = todayDay?.toLowerCase() === h.day.toLowerCase();
+                return (
+                  <div
+                    class={`flex items-center justify-between py-2.5 ${
+                      isToday ? "font-semibold text-accent" : "text-ink-secondary"
+                    }`}
+                  >
+                    <dt>{h.day}{isToday ? " (Hari ini)" : ""}</dt>
+                    <dd class="tabular-nums">
+                      {h.isOpen ? `${h.openTime} – ${h.closeTime}` : "Tutup"}
+                    </dd>
+                  </div>
+                );
+              })
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</PublicLayout>

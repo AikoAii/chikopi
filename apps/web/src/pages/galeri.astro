@@ -1,0 +1,78 @@
+---
+import { GalleryGrid } from "../components/public/GalleryGrid.js";
+import EmptyState from "../components/ui/EmptyState.astro";
+import PublicLayout from "../layouts/PublicLayout.astro";
+import { apiFetch } from "../lib/api-client.js";
+import { type PublicGalleryItemDto, fetchBootstrapSafe } from "../lib/public-api.js";
+
+const category = Astro.url.searchParams.get("kategori")?.trim() ?? "";
+const [bootstrap, items] = await Promise.all([
+  fetchBootstrapSafe(),
+  apiFetch<PublicGalleryItemDto[]>(
+    `/api/v1/public/gallery${category ? `?category=${encodeURIComponent(category)}` : ""}`,
+  ).catch(() => [] as PublicGalleryItemDto[]),
+]);
+
+const settings = bootstrap.settings;
+const seo = bootstrap.seo.gallery;
+const cafeName = settings?.cafeName ?? "ChiKopi";
+
+const tabs = [
+  { key: "", label: "Semua" },
+  { key: "ambiance", label: "Suasana" },
+  { key: "drinks", label: "Minuman" },
+  { key: "pastry", label: "Pastry" },
+  { key: "events", label: "Acara" },
+];
+---
+
+<PublicLayout
+  title={seo?.metaTitle ?? `Galeri — ${cafeName}`}
+  description={seo?.metaDescription ?? `Galeri suasana dan sajian di ${cafeName}.`}
+  canonicalUrl={seo?.canonicalUrl ?? `${Astro.url.origin}/galeri`}
+  ogImageUrl={seo?.ogImageUrl ?? undefined}
+  noIndex={seo?.noIndex ?? false}
+  isOpenNow={bootstrap.openStatus.isOpenNow}
+  statusLabel={bootstrap.openStatus.statusLabel}
+  cafeName={cafeName}
+>
+  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
+    <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Galeri</h1>
+
+    <div class="mt-5 flex flex-wrap gap-2">
+      {
+        tabs.map((tab) => {
+          const active = category === tab.key;
+          const href = tab.key ? `/galeri?kategori=${tab.key}` : "/galeri";
+          return (
+            <a
+              href={href}
+              class={`rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+                active
+                  ? "bg-accent text-ink-inverse"
+                  : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+              }`}
+            >
+              {tab.label}
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-8">
+      {
+        items.length === 0 ? (
+          <EmptyState
+            title="Belum ada foto di galeri"
+            description="Foto suasana dan sajian kami akan segera hadir."
+            actionLabel="Lihat Daftar Menu"
+            actionHref="/menu"
+          />
+        ) : (
+          <GalleryGrid client:idle items={items} />
+        )
+      }
+    </div>
+  </section>
+</PublicLayout>

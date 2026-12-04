@@ -1,0 +1,48 @@
+---
+import Button from "../components/ui/Button.astro";
+import PublicLayout from "../layouts/PublicLayout.astro";
+import { apiFetch } from "../lib/api-client.js";
+import { type ContentBlockDto, fetchBootstrapSafe } from "../lib/public-api.js";
+
+const [bootstrap, aboutBlock] = await Promise.all([
+  fetchBootstrapSafe(),
+  apiFetch<ContentBlockDto>("/api/v1/public/content/about_story").catch(() => null),
+]);
+
+const settings = bootstrap.settings;
+const seo = bootstrap.seo.about;
+const cafeName = settings?.cafeName ?? "ChiKopi";
+const content = (aboutBlock?.contentJson ?? {}) as {
+  headline?: string;
+  body?: string;
+  imageUrl?: string | null;
+  imageAlt?: string;
+};
+---
+
+<PublicLayout
+  title={seo?.metaTitle ?? `Tentang Kami — ${cafeName}`}
+  description={seo?.metaDescription ?? `Kenali cerita dan filosofi seduh ${cafeName}.`}
+  canonicalUrl={seo?.canonicalUrl ?? `${Astro.url.origin}/tentang`}
+  ogImageUrl={seo?.ogImageUrl ?? undefined}
+  noIndex={seo?.noIndex ?? false}
+  isOpenNow={bootstrap.openStatus.isOpenNow}
+  statusLabel={bootstrap.openStatus.statusLabel}
+  cafeName={cafeName}
+>
+  <article class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
+    <div class="max-w-[65ch]">
+      <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">
+        {content.headline ?? `Tentang ${cafeName}`}
+      </h1>
+      <p class="mt-5 text-base leading-relaxed text-ink-secondary md:text-lg">
+        {content.body ??
+          "ChiKopi hadir sebagai ruang singgah yang hangat bagi penikmat kopi harian maupun pekerja kreatif."}
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button href="/menu" variant="primary" size="md">Jelajahi Menu</Button>
+        <Button href="/kontak" variant="secondary" size="md">Kunjungi Kami</Button>
+      </div>
+    </div>
+  </article>
+</PublicLayout>

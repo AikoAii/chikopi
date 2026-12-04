@@ -1,0 +1,70 @@
+---
+import { formatWibDateTime } from "@chikopi/shared";
+import Badge from "../components/ui/Badge.astro";
+import EmptyState from "../components/ui/EmptyState.astro";
+import PublicLayout from "../layouts/PublicLayout.astro";
+import { apiFetch } from "../lib/api-client.js";
+import { type PublicPromotionDto, fetchBootstrapSafe } from "../lib/public-api.js";
+
+const [bootstrap, promos] = await Promise.all([
+  fetchBootstrapSafe(),
+  apiFetch<PublicPromotionDto[]>("/api/v1/public/promotions").catch(
+    () => [] as PublicPromotionDto[],
+  ),
+]);
+
+const settings = bootstrap.settings;
+const seo = bootstrap.seo.promo;
+const cafeName = settings?.cafeName ?? "ChiKopi";
+---
+
+<PublicLayout
+  title={seo?.metaTitle ?? `Promo & Penawaran — ${cafeName}`}
+  description={seo?.metaDescription ?? `Temukan promo aktif dan penawaran spesial di ${cafeName}.`}
+  canonicalUrl={seo?.canonicalUrl ?? `${Astro.url.origin}/promo`}
+  ogImageUrl={seo?.ogImageUrl ?? undefined}
+  noIndex={seo?.noIndex ?? false}
+  isOpenNow={bootstrap.openStatus.isOpenNow}
+  statusLabel={bootstrap.openStatus.statusLabel}
+  cafeName={cafeName}
+>
+  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
+    <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Promo & Penawaran</h1>
+    <p class="mt-2 text-sm text-ink-secondary">
+      Penawaran aktif yang berlaku saat ini di {cafeName}.
+    </p>
+
+    <div class="mt-8">
+      {
+        promos.length === 0 ? (
+          <EmptyState
+            title="Belum ada promo aktif saat ini"
+            description="Cek menu signature kami atau kunjungi kami langsung untuk menikmati seduhan terbaru."
+            actionLabel="Lihat Daftar Menu"
+            actionHref="/menu"
+          />
+        ) : (
+          <div class="grid gap-6 md:grid-cols-2">
+            {promos.map((promo) => (
+              <article class="flex flex-col justify-between rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    {promo.promoCode && <Badge tone="warning">{promo.promoCode}</Badge>}
+                    <span class="text-xs text-ink-muted">
+                      Berlaku s.d. {formatWibDateTime(promo.endsAt)}
+                    </span>
+                  </div>
+                  <h2 class="mt-3 font-display text-xl font-semibold text-ink">{promo.title}</h2>
+                  <p class="mt-2 text-sm text-ink-secondary">{promo.summary}</p>
+                  {promo.description && (
+                    <p class="mt-3 text-xs leading-relaxed text-ink-muted">{promo.description}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</PublicLayout>

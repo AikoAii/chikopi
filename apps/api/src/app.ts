@@ -1,6 +1,8 @@
 import { ERROR_CODES } from "@chikopi/shared";
 import { Elysia } from "elysia";
+import { verifyCsrfOrigin } from "./middleware/csrf.js";
 import { logger, resolveRequestId } from "./middleware/request-id.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { AppError } from "./shared/errors.js";
 import { fail } from "./shared/response.js";
@@ -12,6 +14,9 @@ export function createApp() {
       set.headers["X-Request-Id"] = requestId;
       const reqLogger = logger.child({ requestId });
       return { requestId, log: reqLogger };
+    })
+    .onBeforeHandle(({ request }) => {
+      verifyCsrfOrigin(request);
     })
     .onError(({ code, error, set, requestId, log }) => {
       const reqId = requestId ?? `req_${crypto.randomUUID()}`;
@@ -37,7 +42,8 @@ export function createApp() {
       set.status = 500;
       return fail(ERROR_CODES.INTERNAL_ERROR, "Terjadi kesalahan internal server", reqId);
     })
-    .use(healthRoutes);
+    .use(healthRoutes)
+    .use(authRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;

@@ -1,0 +1,114 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import type { AdminRole } from "@chikopi/shared";
+import Badge from "../components/ui/Badge.astro";
+
+export interface Props {
+  title: string;
+  userName?: string;
+  userRole?: AdminRole;
+}
+
+const { title, userName = "Admin", userRole = "staff" } = Astro.props;
+const pathname = Astro.url.pathname;
+
+interface NavItem {
+  label: string;
+  href: string;
+  roles: readonly AdminRole[];
+}
+
+const adminNav: NavItem[] = [
+  { label: "Overview", href: "/admin", roles: ["owner", "editor", "staff"] },
+  { label: "Menu", href: "/admin/menu", roles: ["owner", "editor", "staff"] },
+  { label: "Kategori", href: "/admin/categories", roles: ["owner", "editor"] },
+  { label: "Orders", href: "/admin/orders", roles: ["owner", "editor", "staff"] },
+  { label: "Promo", href: "/admin/promotions", roles: ["owner", "editor"] },
+  { label: "Konten", href: "/admin/content", roles: ["owner", "editor"] },
+  { label: "Galeri", href: "/admin/gallery", roles: ["owner", "editor"] },
+  { label: "SEO", href: "/admin/seo", roles: ["owner", "editor"] },
+  { label: "Pengaturan", href: "/admin/settings", roles: ["owner"] },
+  { label: "Pengguna", href: "/admin/users", roles: ["owner"] },
+  { label: "Audit Log", href: "/admin/audit-logs", roles: ["owner"] },
+];
+
+const visibleNav = adminNav.filter((item) => item.roles.includes(userRole));
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — ChiKopi Admin</title>
+  </head>
+  <body class="min-h-dvh bg-subtle/40 text-ink">
+    <a href="#admin-main" class="skip-link">Langsung ke konten utama</a>
+
+    <div class="flex min-h-dvh">
+      <!-- Desktop Sidebar -->
+      <aside class="hidden w-60 shrink-0 flex-col border-r border-hairline bg-surface lg:flex">
+        <div class="flex h-14 items-center justify-between border-b border-hairline px-4">
+          <a href="/admin" class="font-display text-lg font-semibold text-ink">ChiKopi Admin</a>
+        </div>
+        <nav aria-label="Navigasi admin" class="flex-1 space-y-1 p-3">
+          {
+            visibleNav.map((item) => {
+              const active =
+                item.href === "/admin"
+                  ? pathname === "/admin"
+                  : pathname.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class={`flex min-h-[40px] items-center rounded-[var(--radius-md)] px-3 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-accent-soft text-accent-hover"
+                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+        <div class="border-t border-hairline p-3 text-xs text-ink-secondary">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="hover:text-ink">
+            Lihat Website Publik ↗
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="flex h-14 items-center justify-between border-b border-hairline bg-surface px-4 lg:px-6">
+          <div class="flex items-center gap-3">
+            <a href="/admin" class="font-display text-base font-semibold text-ink lg:hidden">
+              ChiKopi Admin
+            </a>
+            <h1 class="hidden text-sm font-semibold text-ink-secondary lg:block">{title}</h1>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="hidden text-sm font-medium text-ink sm:inline">{userName}</span>
+            <Badge tone="neutral">{userRole}</Badge>
+            <a
+              href="/admin/profile"
+              class="text-xs font-medium text-ink-secondary hover:text-ink"
+            >
+              Profil
+            </a>
+          </div>
+        </header>
+
+        <main id="admin-main" class="mx-auto w-full max-w-[1360px] flex-1 p-4 lg:p-6">
+          <slot />
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

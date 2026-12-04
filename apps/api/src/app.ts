@@ -4,6 +4,7 @@ import { verifyCsrfOrigin } from "./middleware/csrf.js";
 import { logger, resolveRequestId } from "./middleware/request-id.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { AppError } from "./shared/errors.js";
 import { fail } from "./shared/response.js";
 
@@ -43,7 +44,8 @@ export function createApp() {
       return fail(ERROR_CODES.INTERNAL_ERROR, "Terjadi kesalahan internal server", reqId);
     })
     .use(healthRoutes)
-    .use(authRoutes);
+    .use(authRoutes)
+    .use(uploadsRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;

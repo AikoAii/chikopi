@@ -1,0 +1,83 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
+import EmptyState from "../components/ui/EmptyState.astro";
+import MenuItemRow from "../components/ui/MenuItemRow.astro";
+
+if (!import.meta.env.DEV) {
+  return new Response("Not Found", { status: 404 });
+}
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ChiKopi — Design System Preview</title>
+  </head>
+  <body class="bg-canvas text-ink">
+    <main class="mx-auto max-w-3xl space-y-10 px-4 py-10">
+      <header class="border-b border-hairline pb-4">
+        <h1 class="font-display text-3xl font-semibold">ChiKopi Design System</h1>
+        <p class="mt-1 text-sm text-ink-secondary">Preview komponen UI inti (hanya mode DEV).</p>
+      </header>
+
+      <section class="space-y-3">
+        <h2 class="font-display text-xl font-semibold">Buttons</h2>
+        <div class="flex flex-wrap gap-3">
+          <Button variant="primary" size="md">Jelajahi Menu</Button>
+          <Button variant="secondary" size="md">Lokasi & Jam Buka</Button>
+          <Button variant="ghost" size="md">Batal</Button>
+          <Button variant="danger" size="md">Hapus</Button>
+          <Button variant="primary" size="md" disabled>Nonaktif</Button>
+        </div>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="font-display text-xl font-semibold">Badges</h2>
+        <div class="flex flex-wrap gap-2">
+          <Badge tone="neutral">Default</Badge>
+          <Badge tone="success">Buka Sekarang</Badge>
+          <Badge tone="warning">Pending</Badge>
+          <Badge tone="danger">Habis Hari Ini</Badge>
+          <Badge tone="info">Signature</Badge>
+        </div>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="font-display text-xl font-semibold">Menu Item Row</h2>
+        <MenuItemRow
+          id={1}
+          slug="es-kopi-susu-gula-aren"
+          name="Es Kopi Susu Gula Aren"
+          shortDescription="Espresso ganda dengan susu segar dan gula aren lokal—creamy, seimbang."
+          priceIdr={28000}
+          isAvailable={true}
+          isFeatured={true}
+        />
+        <MenuItemRow
+          id={2}
+          slug="butter-croissant"
+          name="Butter Croissant"
+          shortDescription="Pastry renyah berlapis mentega Prancis, dipanggang setiap pagi."
+          priceIdr={24000}
+          isAvailable={false}
+        />
+      </section>
+
+      <section>
+        <EmptyState
+          title="Menu tidak ditemukan"
+          description="Coba kata kunci lain atau lihat semua kategori menu kami."
+          actionLabel="Tampilkan Semua Menu"
+          actionHref="/menu"
+        />
+      </section>
+    </main>
+  </body>
+</html>

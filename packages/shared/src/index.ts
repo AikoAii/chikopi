@@ -5,3 +5,4 @@ export * from "./schemas/auth.js";
 export * from "./schemas/catalog.js";
 export * from "./schemas/orders.js";
 export * from "./schemas/content.js";
+export * from "./schemas/users.js";

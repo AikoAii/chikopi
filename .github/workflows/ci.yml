@@ -52,8 +52,19 @@ jobs:
       - name: Run database migrations
         run: bun run --filter @chikopi/api db:migrate
 
-      - name: Run tests
-        run: bun test
+      - name: Run unit & integration tests
+        run: bun run test
 
       - name: Build web app
         run: bun run --filter @chikopi/web build
+
+      - name: Install Playwright browsers
+        run: bunx --cwd apps/web playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: |
+          bun run --filter @chikopi/web preview --host 127.0.0.1 --port 4321 &
+          PREVIEW_PID=$!
+          trap "kill $PREVIEW_PID || true" EXIT
+          sleep 3
+          bun run --filter @chikopi/web test:e2e

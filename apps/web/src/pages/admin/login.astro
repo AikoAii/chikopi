@@ -1,0 +1,28 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../../styles/global.css";
+import { LoginForm } from "../../components/admin/LoginForm.js";
+import { sanitizeAdminNextPath } from "../../lib/admin-auth.js";
+
+const nextPath = sanitizeAdminNextPath(Astro.url.searchParams.get("next"));
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Masuk — ChiKopi Admin</title>
+  </head>
+  <body class="flex min-h-dvh items-center justify-center bg-canvas px-4 text-ink">
+    <main class="w-full max-w-sm rounded-[var(--radius-lg)] border border-hairline bg-surface p-6 shadow-[var(--shadow-overlay)]">
+      <h1 class="font-display text-2xl font-semibold text-ink">ChiKopi Admin</h1>
+      <p class="mt-1 text-xs text-ink-secondary">Masuk untuk mengelola menu dan operasional café.</p>
+      <div class="mt-6">
+        <LoginForm client:load nextPath={nextPath} />
+      </div>
+    </main>
+  </body>
+</html>

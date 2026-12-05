@@ -1,0 +1,10 @@
+---
+import { ProfilePanel } from "../../components/admin/ProfilePanel.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+
+const admin = Astro.locals.adminUser;
+---
+
+<AdminLayout title="Profil & Keamanan" userName={admin?.name} userRole={admin?.role}>
+  <ProfilePanel client:load />
+</AdminLayout>

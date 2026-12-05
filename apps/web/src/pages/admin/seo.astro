@@ -1,0 +1,20 @@
+---
+import { SeoManager } from "../../components/admin/SeoManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+import type { SeoEntryDto } from "../../lib/public-api.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const entries = await apiFetch<SeoEntryDto[]>("/api/v1/admin/seo", { cookie }).catch(
+  () => [] as SeoEntryDto[],
+);
+---
+
+<AdminLayout title="Manajemen SEO" userName={admin?.name} userRole={admin?.role}>
+  <SeoManager client:load initialEntries={entries} />
+</AdminLayout>

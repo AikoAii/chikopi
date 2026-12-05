@@ -1,0 +1,49 @@
+---
+import { formatWibDateTime } from "@chikopi/shared";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+interface AuditLogRow {
+  id: number;
+  actorEmailSnapshot: string | null;
+  action: string;
+  entityType: string;
+  summary: string;
+  ipAddress: string | null;
+  createdAt: string;
+}
+
+const admin = Astro.locals.adminUser;
+if (admin?.role !== "owner") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const logs = await apiFetch<AuditLogRow[]>("/api/v1/admin/audit-logs?limit=50", { cookie }).catch(
+  () => [] as AuditLogRow[],
+);
+---
+
+<AdminLayout title="Audit Log Aktivitas" userName={admin?.name} userRole={admin?.role}>
+  <div class="rounded-[var(--radius-md)] border border-hairline bg-surface">
+    <div class="divide-y divide-hairline">
+      {
+        logs.length === 0 ? (
+          <p class="p-8 text-center text-sm text-ink-muted">Belum ada catatan aktivitas.</p>
+        ) : (
+          logs.map((log) => (
+            <div class="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-center">
+              <div>
+                <p class="text-sm font-medium text-ink">{log.summary}</p>
+                <p class="mt-0.5 text-xs text-ink-muted">
+                  <span class="font-mono">{log.action}</span> • {log.actorEmailSnapshot ?? "system"}
+                </p>
+              </div>
+              <span class="shrink-0 text-xs text-ink-muted">{formatWibDateTime(log.createdAt)}</span>
+            </div>
+          ))
+        )
+      }
+    </div>
+  </div>
+</AdminLayout>

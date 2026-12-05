@@ -1,0 +1,26 @@
+---
+import { SettingsManager } from "../../components/admin/SettingsManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+import type { BusinessSettingsDto } from "../../lib/public-api.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role !== "owner") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const settings = await apiFetch<BusinessSettingsDto>("/api/v1/admin/settings", { cookie }).catch(
+  () => null,
+);
+---
+
+<AdminLayout title="Pengaturan Bisnis" userName={admin?.name} userRole={admin?.role}>
+  {
+    settings ? (
+      <SettingsManager client:load initialSettings={settings} />
+    ) : (
+      <p class="text-sm text-ink-secondary">Gagal memuat pengaturan bisnis.</p>
+    )
+  }
+</AdminLayout>

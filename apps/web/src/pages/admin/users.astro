@@ -1,0 +1,19 @@
+---
+import { type AdminUserRow, UsersManager } from "../../components/admin/UsersManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role !== "owner") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const users = await apiFetch<AdminUserRow[]>("/api/v1/admin/users", { cookie }).catch(
+  () => [] as AdminUserRow[],
+);
+---
+
+<AdminLayout title="Manajemen Pengguna" userName={admin?.name} userRole={admin?.role}>
+  <UsersManager client:load initialUsers={users} />
+</AdminLayout>

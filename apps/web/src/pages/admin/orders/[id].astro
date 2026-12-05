@@ -1,0 +1,24 @@
+---
+import {
+  type OrderDetailDto,
+  OrderDetailPanel,
+} from "../../../components/admin/OrderDetailPanel.js";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+const id = Astro.params.id ?? "";
+const cookie = Astro.request.headers.get("cookie");
+
+const order = await apiFetch<OrderDetailDto>(`/api/v1/admin/orders/${encodeURIComponent(id)}`, {
+  cookie,
+}).catch(() => null);
+
+if (!order) {
+  return new Response("Pesanan tidak ditemukan", { status: 404 });
+}
+---
+
+<AdminLayout title={`Order ${order.orderCode}`} userName={admin?.name} userRole={admin?.role}>
+  <OrderDetailPanel client:load initialOrder={order} userRole={admin?.role ?? "staff"} />
+</AdminLayout>

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: chikopi_test
+          MYSQL_USER: chikopi
+          MYSQL_PASSWORD: chikopi_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -prootpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: mysql://chikopi:chikopi_password@127.0.0.1:3306/chikopi_test
+      JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars-long
+      SEED_DEMO_DATA: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint and format check
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Run database migrations
+        run: bun run --filter @chikopi/api db:migrate
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build web app
+        run: bun run --filter @chikopi/web build

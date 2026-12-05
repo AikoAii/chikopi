@@ -1,0 +1,19 @@
+---
+import { type AdminGalleryRow, GalleryManager } from "../../components/admin/GalleryManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const items = await apiFetch<AdminGalleryRow[]>("/api/v1/admin/gallery", { cookie }).catch(
+  () => [] as AdminGalleryRow[],
+);
+---
+
+<AdminLayout title="Manajemen Galeri" userName={admin?.name} userRole={admin?.role}>
+  <GalleryManager client:load initialItems={items} />
+</AdminLayout>

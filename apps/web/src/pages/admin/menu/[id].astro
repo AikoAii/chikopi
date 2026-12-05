@@ -1,0 +1,28 @@
+---
+import type { CategoryRow } from "../../../components/admin/CategoriesManager.js";
+import { ProductForm, type ProductFormInitial } from "../../../components/admin/ProductForm.js";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const id = Astro.params.id ?? "";
+const cookie = Astro.request.headers.get("cookie");
+const [categories, product] = await Promise.all([
+  apiFetch<CategoryRow[]>("/api/v1/admin/categories", { cookie }).catch(() => [] as CategoryRow[]),
+  apiFetch<ProductFormInitial>(`/api/v1/admin/products/${encodeURIComponent(id)}`, {
+    cookie,
+  }).catch(() => null),
+]);
+
+if (!product) {
+  return new Response("Menu tidak ditemukan", { status: 404 });
+}
+---
+
+<AdminLayout title={`Edit ${product.name}`} userName={admin?.name} userRole={admin?.role}>
+  <ProductForm client:load categories={categories} initial={product} />
+</AdminLayout>

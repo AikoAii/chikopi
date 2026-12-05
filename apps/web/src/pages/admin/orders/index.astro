@@ -1,0 +1,17 @@
+---
+import { type AdminOrderRow, OrdersManager } from "../../../components/admin/OrdersManager.js";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+const cookie = Astro.request.headers.get("cookie");
+const statusParam = Astro.url.searchParams.get("status")?.trim() ?? "";
+
+const orders = await apiFetch<AdminOrderRow[]>("/api/v1/admin/orders?limit=100", { cookie }).catch(
+  () => [] as AdminOrderRow[],
+);
+---
+
+<AdminLayout title="Manajemen Pre-Order" userName={admin?.name} userRole={admin?.role}>
+  <OrdersManager client:load initialOrders={orders} initialStatus={statusParam} />
+</AdminLayout>

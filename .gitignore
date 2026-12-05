@@ -12,7 +12,8 @@ dist/
 !.env.example
 
 # Uploads & Local Data
-uploads/
+/uploads/
+/apps/api/uploads/
 *.log
 
 # OS & Editor

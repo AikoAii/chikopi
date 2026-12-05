@@ -1,0 +1,19 @@
+---
+import { type AdminPromoRow, PromotionsManager } from "../../components/admin/PromotionsManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const promos = await apiFetch<AdminPromoRow[]>("/api/v1/admin/promotions", { cookie }).catch(
+  () => [] as AdminPromoRow[],
+);
+---
+
+<AdminLayout title="Manajemen Promo" userName={admin?.name} userRole={admin?.role}>
+  <PromotionsManager client:load initialPromos={promos} userRole={admin?.role ?? "editor"} />
+</AdminLayout>

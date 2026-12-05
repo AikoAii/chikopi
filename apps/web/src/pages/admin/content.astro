@@ -1,0 +1,22 @@
+---
+import {
+  type AdminContentBlock,
+  ContentBlocksManager,
+} from "../../components/admin/ContentBlocksManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const blocks = await apiFetch<AdminContentBlock[]>("/api/v1/admin/content-blocks", {
+  cookie,
+}).catch(() => [] as AdminContentBlock[]);
+---
+
+<AdminLayout title="Manajemen Konten" userName={admin?.name} userRole={admin?.role}>
+  <ContentBlocksManager client:load initialBlocks={blocks} />
+</AdminLayout>

@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import type { AdminRole } from "@chikopi/shared";
 import { apiFetch } from "./lib/api-client.js";
+import { resolveCacheControl } from "./lib/cache.js";
 
 interface MeResponse {
   id: number;
@@ -11,7 +12,7 @@ interface MeResponse {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname, search } = context.url;
+  const { pathname, search, searchParams } = context.url;
 
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const cookie = context.request.headers.get("cookie");
@@ -37,7 +38,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (pathname.startsWith("/admin")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    response.headers.set("Cache-Control", "no-store");
+  }
+
+  const cacheControl = resolveCacheControl(pathname, response.status, searchParams.has("q"));
+  if (cacheControl && !response.headers.has("Cache-Control")) {
+    response.headers.set("Cache-Control", cacheControl);
   }
 
   return response;

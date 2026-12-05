@@ -1,0 +1,15 @@
+---
+import { type AdminProductRow, MenuManager } from "../../../components/admin/MenuManager.js";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+const cookie = Astro.request.headers.get("cookie");
+const products = await apiFetch<AdminProductRow[]>("/api/v1/admin/products?limit=100", {
+  cookie,
+}).catch(() => [] as AdminProductRow[]);
+---
+
+<AdminLayout title="Manajemen Menu" userName={admin?.name} userRole={admin?.role}>
+  <MenuManager client:load initialProducts={products} userRole={admin?.role ?? "staff"} />
+</AdminLayout>

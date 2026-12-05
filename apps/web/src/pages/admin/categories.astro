@@ -1,0 +1,19 @@
+---
+import { CategoriesManager, type CategoryRow } from "../../components/admin/CategoriesManager.js";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+const cookie = Astro.request.headers.get("cookie");
+const categories = await apiFetch<CategoryRow[]>("/api/v1/admin/categories", { cookie }).catch(
+  () => [] as CategoryRow[],
+);
+---
+
+<AdminLayout title="Manajemen Kategori" userName={admin?.name} userRole={admin?.role}>
+  <CategoriesManager
+    client:load
+    initialCategories={categories}
+    userRole={admin?.role ?? "staff"}
+  />
+</AdminLayout>

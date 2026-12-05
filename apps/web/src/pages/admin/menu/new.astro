@@ -1,0 +1,20 @@
+---
+import type { CategoryRow } from "../../../components/admin/CategoriesManager.js";
+import { ProductForm } from "../../../components/admin/ProductForm.js";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { apiFetch } from "../../../lib/api-client.js";
+
+const admin = Astro.locals.adminUser;
+if (admin?.role === "staff") {
+  return new Response("Akses ditolak", { status: 403 });
+}
+
+const cookie = Astro.request.headers.get("cookie");
+const categories = await apiFetch<CategoryRow[]>("/api/v1/admin/categories", { cookie }).catch(
+  () => [] as CategoryRow[],
+);
+---
+
+<AdminLayout title="Tambah Menu Baru" userName={admin?.name} userRole={admin?.role}>
+  <ProductForm client:load categories={categories} />
+</AdminLayout>

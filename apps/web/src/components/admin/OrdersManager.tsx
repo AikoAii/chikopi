@@ -37,14 +37,14 @@ export function OrdersManager({ initialOrders, initialStatus = "" }: OrdersManag
 
   return (
     <div class="space-y-4">
-      <div class="flex flex-wrap gap-2">
+      <div class="scrollbar-none -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
         <button
           type="button"
           onClick={() => setStatusFilter("")}
-          class={`rounded-[var(--radius-pill)] px-3.5 py-1.5 text-xs font-semibold ${
+          class={`min-h-[38px] shrink-0 snap-start rounded-[var(--radius-pill)] px-4 text-xs font-semibold cursor-pointer ${
             statusFilter === ""
               ? "bg-accent text-ink-inverse"
-              : "border border-hairline bg-surface text-ink-secondary"
+              : "border border-hairline bg-surface text-ink-secondary hover:text-ink"
           }`}
         >
           Semua
@@ -54,10 +54,10 @@ export function OrdersManager({ initialOrders, initialStatus = "" }: OrdersManag
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            class={`rounded-[var(--radius-pill)] px-3.5 py-1.5 text-xs font-semibold capitalize ${
+            class={`min-h-[38px] shrink-0 snap-start rounded-[var(--radius-pill)] px-4 text-xs font-semibold capitalize cursor-pointer ${
               statusFilter === st
                 ? "bg-accent text-ink-inverse"
-                : "border border-hairline bg-surface text-ink-secondary"
+                : "border border-hairline bg-surface text-ink-secondary hover:text-ink"
             }`}
           >
             {st}
@@ -70,7 +70,7 @@ export function OrdersManager({ initialOrders, initialStatus = "" }: OrdersManag
         placeholder="Cari kode pesanan, nama, atau WhatsApp..."
         value={search}
         onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
-        class="min-h-[40px] w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3 text-sm"
+        class="min-h-[44px] w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3.5 text-base sm:text-sm"
       />
 
       <DataTable

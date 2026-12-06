@@ -17,15 +17,16 @@ const todayDay = bootstrap.openStatus.todayHours?.day;
 const orderingBody =
   typeof orderingBlock?.contentJson?.body === "string" ? orderingBlock.contentJson.body : null;
 
+const hasConfiguredAddress =
+  Boolean(settings?.address) && !settings?.address?.includes("belum dikonfigurasi");
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CafeOrCoffeeShop",
   name: cafeName,
   url: Astro.url.origin,
   ...(settings?.phoneNumber ? { telephone: settings.phoneNumber } : {}),
-  ...(settings?.address && !settings.address.includes("belum dikonfigurasi")
-    ? { address: settings.address }
-    : {}),
+  ...(hasConfiguredAddress ? { address: settings?.address } : {}),
 };
 ---
 
@@ -41,37 +42,43 @@ const jsonLd = {
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
-    <div class="flex flex-wrap items-center gap-3">
-      <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Lokasi & Kontak</h1>
-      <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"}>
-        {bootstrap.openStatus.statusLabel}
-      </Badge>
+  <section class="mx-auto max-w-[1160px] px-4 pt-7 pb-16 md:px-6 md:pt-10 lg:px-8">
+    <div class="border-b border-hairline pb-5">
+      <p class="editorial-eyebrow">Kunjungi & Hubungi</p>
+      <div class="mt-1 flex flex-wrap items-center gap-3">
+        <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Lokasi & Kontak</h1>
+        <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"} dot>
+          {bootstrap.openStatus.statusLabel}
+        </Badge>
+      </div>
     </div>
 
     {
       settings?.holidayNotice && (
-        <div class="mt-4 rounded-[var(--radius-md)] border border-[var(--color-status-warning)] bg-[var(--color-status-warning-bg)] px-4 py-3 text-sm text-[var(--color-status-warning-text)]">
+        <div class="mt-5 rounded-[var(--radius-md)] border border-[var(--color-status-warning)]/40 bg-[var(--color-status-warning-bg)] px-4 py-3 text-sm text-[var(--color-status-warning-text)]">
           {settings.holidayNotice}
         </div>
       )
     }
 
-    <div class="mt-8 grid gap-8 md:grid-cols-12">
+    <div class="mt-8 grid gap-6 md:grid-cols-12 md:gap-8">
       <!-- Left: Address & Direct Contact -->
       <div class="space-y-6 md:col-span-6">
         <div class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
-          <h2 class="font-display text-xl font-semibold text-ink">Alamat</h2>
-          <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
-            {settings?.address ?? "Alamat belum dikonfigurasi."}
+          <p class="editorial-eyebrow">Alamat Café</p>
+          <h2 class="mt-1 font-display text-xl font-semibold text-ink">{cafeName}</h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+            {hasConfiguredAddress
+              ? settings?.address
+              : "Alamat belum dikonfigurasi. Perbarui melalui Admin Pengaturan."}
           </p>
           {settings?.addressNotes && (
-            <p class="mt-1 text-xs text-ink-muted">{settings.addressNotes}</p>
+            <p class="mt-1.5 text-xs text-ink-muted">{settings.addressNotes}</p>
           )}
 
-          <div class="mt-5 flex flex-wrap gap-3">
+          <div class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             {settings?.googleMapsUrl && (
-              <Button href={settings.googleMapsUrl} variant="primary" size="md">
+              <Button href={settings.googleMapsUrl} variant="primary" size="md" class="w-full sm:w-auto">
                 Buka di Google Maps
               </Button>
             )}
@@ -80,6 +87,7 @@ const jsonLd = {
                 href={`https://wa.me/${settings.whatsappNumber}`}
                 variant="secondary"
                 size="md"
+                class="w-full sm:w-auto"
               >
                 Chat WhatsApp
               </Button>
@@ -89,8 +97,9 @@ const jsonLd = {
 
         {
           orderingBody && (
-            <div class="rounded-[var(--radius-lg)] border border-hairline bg-subtle/40 p-6">
-              <h2 class="font-display text-xl font-semibold text-ink">Informasi Pemesanan</h2>
+            <div class="rounded-[var(--radius-lg)] border border-hairline bg-linen-grid p-6">
+              <p class="editorial-eyebrow text-accent">Info Pre-Order</p>
+              <h2 class="mt-1 font-display text-xl font-semibold text-ink">Informasi Pemesanan</h2>
               <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{orderingBody}</p>
             </div>
           )
@@ -100,18 +109,26 @@ const jsonLd = {
       <!-- Right: 7-Day Operating Hours -->
       <div class="md:col-span-6">
         <div class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
-          <h2 class="font-display text-xl font-semibold text-ink">Jam Operasional (WIB)</h2>
+          <p class="editorial-eyebrow">Jadwal Mingguan</p>
+          <h2 class="mt-1 font-display text-xl font-semibold text-ink">Jam Operasional (WIB)</h2>
           <dl class="mt-4 divide-y divide-hairline text-sm">
             {
               (settings?.operatingHoursJson ?? []).map((h) => {
                 const isToday = todayDay?.toLowerCase() === h.day.toLowerCase();
                 return (
                   <div
-                    class={`flex items-center justify-between py-2.5 ${
+                    class={`flex items-center justify-between py-3 ${
                       isToday ? "font-semibold text-accent" : "text-ink-secondary"
                     }`}
                   >
-                    <dt>{h.day}{isToday ? " (Hari ini)" : ""}</dt>
+                    <dt class="flex items-center gap-2">
+                      <span>{h.day}</span>
+                      {isToday && (
+                        <span class="rounded-[var(--radius-pill)] bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-hover">
+                          Hari Ini
+                        </span>
+                      )}
+                    </dt>
                     <dd class="tabular-nums">
                       {h.isOpen ? `${h.openTime} – ${h.closeTime}` : "Tutup"}
                     </dd>

@@ -22,7 +22,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (rows.length === 0) {
     return (
-      <div class="rounded-[var(--radius-md)] border border-hairline bg-surface p-8 text-center text-sm text-ink-secondary">
+      <div class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-8 text-center text-sm text-ink-secondary">
         {emptyMessage}
       </div>
     );
@@ -31,9 +31,9 @@ export function DataTable<T>({
   return (
     <div>
       {/* Desktop Table */}
-      <div class="hidden overflow-x-auto rounded-[var(--radius-md)] border border-hairline bg-surface md:block">
+      <div class="hidden overflow-x-auto rounded-[var(--radius-lg)] border border-hairline bg-surface md:block">
         <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b border-hairline bg-subtle/60 text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+          <thead class="border-b border-hairline bg-subtle/60 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
             <tr>
               {columns.map((col) => (
                 <th
@@ -47,11 +47,11 @@ export function DataTable<T>({
           </thead>
           <tbody class="divide-y divide-hairline">
             {rows.map((row) => (
-              <tr key={keyExtractor(row)} class="hover:bg-subtle/30">
+              <tr key={keyExtractor(row)} class="transition-colors hover:bg-subtle/30">
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    class={`px-4 py-3 ${col.align === "right" ? "text-right tabular-nums" : "text-left"}`}
+                    class={`px-4 py-3.5 ${col.align === "right" ? "text-right tabular-nums" : "text-left"}`}
                   >
                     {col.render(row)}
                   </td>
@@ -67,13 +67,20 @@ export function DataTable<T>({
         {rows.map((row) => (
           <div
             key={keyExtractor(row)}
-            class="rounded-[var(--radius-md)] border border-hairline bg-surface p-4"
+            class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-4"
           >
-            <dl class="flex flex-col gap-2 text-sm">
-              {columns.map((col) => (
-                <div key={col.key} class="flex items-start justify-between gap-3">
-                  <dt class="text-xs font-medium text-ink-secondary">{col.header}</dt>
-                  <dd class="text-right font-medium text-ink tabular-nums">{col.render(row)}</dd>
+            <dl class="flex flex-col divide-y divide-hairline/70 text-sm">
+              {columns.map((col, idx) => (
+                <div
+                  key={col.key}
+                  class={`flex items-center justify-between gap-4 ${
+                    idx === 0 ? "pb-2.5" : idx === columns.length - 1 ? "pt-2.5" : "py-2.5"
+                  }`}
+                >
+                  <dt class="shrink-0 text-xs font-medium text-ink-secondary">{col.header}</dt>
+                  <dd class="min-w-0 text-right font-medium text-ink tabular-nums">
+                    {col.render(row)}
+                  </dd>
                 </div>
               ))}
             </dl>

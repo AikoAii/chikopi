@@ -1,22 +1,35 @@
 ---
 export interface Props {
   tone?: "neutral" | "success" | "warning" | "danger" | "info";
+  dot?: boolean;
   class?: string;
 }
 
-const { tone = "neutral", class: className = "" } = Astro.props;
+const { tone = "neutral", dot = false, class: className = "" } = Astro.props;
 
 const toneClasses: Record<NonNullable<Props["tone"]>, string> = {
   neutral: "bg-subtle text-ink-secondary border border-hairline",
-  success: "bg-[var(--color-status-success-bg)] text-[var(--color-status-success-text)]",
-  warning: "bg-[var(--color-status-warning-bg)] text-[var(--color-status-warning-text)]",
-  danger: "bg-[var(--color-status-danger-bg)] text-[var(--color-status-danger-text)]",
-  info: "bg-[var(--color-status-info-bg)] text-[var(--color-status-info-text)]",
+  success:
+    "bg-[var(--color-status-success-bg)] text-[var(--color-status-success-text)] border border-[var(--color-status-success)]/20",
+  warning:
+    "bg-[var(--color-status-warning-bg)] text-[var(--color-status-warning-text)] border border-[var(--color-status-warning)]/20",
+  danger:
+    "bg-[var(--color-status-danger-bg)] text-[var(--color-status-danger-text)] border border-[var(--color-status-danger)]/20",
+  info: "bg-[var(--color-status-info-bg)] text-[var(--color-status-info-text)] border border-[var(--color-status-info)]/20",
+};
+
+const dotClasses: Record<NonNullable<Props["tone"]>, string> = {
+  neutral: "bg-ink-muted",
+  success: "bg-[var(--color-status-success)]",
+  warning: "bg-[var(--color-status-warning)]",
+  danger: "bg-[var(--color-status-danger)]",
+  info: "bg-[var(--color-status-info)]",
 };
 ---
 
 <span
-  class={`inline-flex items-center gap-1 rounded-[var(--radius-pill)] px-2.5 py-0.5 text-xs font-semibold leading-tight ${toneClasses[tone]} ${className}`.trim()}
+  class={`inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide leading-tight ${toneClasses[tone]} ${className}`.trim()}
 >
+  {dot && <span aria-hidden="true" class={`h-1.5 w-1.5 rounded-full ${dotClasses[tone]}`} />}
   <slot />
 </span>

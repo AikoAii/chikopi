@@ -17,98 +17,312 @@ const pathname = Astro.url.pathname;
 interface NavItem {
   label: string;
   href: string;
+  group: "Operasional" | "Konten & Publik" | "Sistem";
   roles: readonly AdminRole[];
 }
 
 const adminNav: NavItem[] = [
-  { label: "Overview", href: "/admin", roles: ["owner", "editor", "staff"] },
-  { label: "Menu", href: "/admin/menu", roles: ["owner", "editor", "staff"] },
-  { label: "Kategori", href: "/admin/categories", roles: ["owner", "editor"] },
-  { label: "Orders", href: "/admin/orders", roles: ["owner", "editor", "staff"] },
-  { label: "Promo", href: "/admin/promotions", roles: ["owner", "editor"] },
-  { label: "Konten", href: "/admin/content", roles: ["owner", "editor"] },
-  { label: "Galeri", href: "/admin/gallery", roles: ["owner", "editor"] },
-  { label: "SEO", href: "/admin/seo", roles: ["owner", "editor"] },
-  { label: "Pengaturan", href: "/admin/settings", roles: ["owner"] },
-  { label: "Pengguna", href: "/admin/users", roles: ["owner"] },
-  { label: "Audit Log", href: "/admin/audit-logs", roles: ["owner"] },
+  { label: "Overview", href: "/admin", group: "Operasional", roles: ["owner", "editor", "staff"] },
+  {
+    label: "Pre-Order",
+    href: "/admin/orders",
+    group: "Operasional",
+    roles: ["owner", "editor", "staff"],
+  },
+  { label: "Menu", href: "/admin/menu", group: "Operasional", roles: ["owner", "editor", "staff"] },
+  {
+    label: "Kategori",
+    href: "/admin/categories",
+    group: "Operasional",
+    roles: ["owner", "editor"],
+  },
+  {
+    label: "Promo",
+    href: "/admin/promotions",
+    group: "Konten & Publik",
+    roles: ["owner", "editor"],
+  },
+  { label: "Konten", href: "/admin/content", group: "Konten & Publik", roles: ["owner", "editor"] },
+  { label: "Galeri", href: "/admin/gallery", group: "Konten & Publik", roles: ["owner", "editor"] },
+  { label: "SEO", href: "/admin/seo", group: "Konten & Publik", roles: ["owner", "editor"] },
+  { label: "Pengaturan", href: "/admin/settings", group: "Sistem", roles: ["owner"] },
+  { label: "Pengguna", href: "/admin/users", group: "Sistem", roles: ["owner"] },
+  { label: "Audit Log", href: "/admin/audit-logs", group: "Sistem", roles: ["owner"] },
 ];
 
 const visibleNav = adminNav.filter((item) => item.roles.includes(userRole));
+const groups = ["Operasional", "Konten & Publik", "Sistem"] as const;
+
+const isActive = (href: string) =>
+  href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 ---
 
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} — ChiKopi Admin</title>
   </head>
-  <body class="min-h-dvh bg-subtle/40 text-ink">
+  <body class="min-h-dvh bg-canvas text-ink">
     <a href="#admin-main" class="skip-link">Langsung ke konten utama</a>
 
     <div class="flex min-h-dvh">
       <!-- Desktop Sidebar -->
-      <aside class="hidden w-60 shrink-0 flex-col border-r border-hairline bg-surface lg:flex">
-        <div class="flex h-14 items-center justify-between border-b border-hairline px-4">
-          <a href="/admin" class="font-display text-lg font-semibold text-ink">ChiKopi Admin</a>
+      <aside class="hidden w-64 shrink-0 flex-col border-r border-hairline bg-surface lg:flex">
+        <div class="flex h-15 items-center justify-between border-b border-hairline px-5">
+          <a href="/admin" class="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+            <span class="flex h-7 w-7 items-center justify-center rounded-[var(--radius-md)] bg-accent text-xs font-bold text-ink-inverse">
+              C
+            </span>
+            <span>ChiKopi Admin</span>
+          </a>
         </div>
-        <nav aria-label="Navigasi admin" class="flex-1 space-y-1 p-3">
+
+        <nav aria-label="Navigasi admin" class="flex-1 space-y-5 overflow-y-auto p-3.5">
           {
-            visibleNav.map((item) => {
-              const active =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname.startsWith(item.href);
+            groups.map((group) => {
+              const items = visibleNav.filter((i) => i.group === group);
+              if (items.length === 0) return null;
               return (
-                <a
-                  href={item.href}
-                  class={`flex min-h-[40px] items-center rounded-[var(--radius-md)] px-3 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-accent-soft text-accent-hover"
-                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
-                  }`}
-                >
-                  {item.label}
-                </a>
+                <div>
+                  <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                    {group}
+                  </p>
+                  <div class="mt-1.5 space-y-0.5">
+                    {items.map((item) => {
+                      const active = isActive(item.href);
+                      return (
+                        <a
+                          href={item.href}
+                          class={`flex min-h-[40px] items-center justify-between rounded-[var(--radius-md)] px-3 text-sm transition-colors ${
+                            active
+                              ? "bg-accent-soft font-semibold text-accent-hover"
+                              : "font-medium text-ink-secondary hover:bg-subtle hover:text-ink"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              class="h-1.5 w-1.5 rounded-full bg-accent"
+                            />
+                          )}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })
           }
         </nav>
-        <div class="border-t border-hairline p-3 text-xs text-ink-secondary">
-          <a href="/" target="_blank" rel="noopener noreferrer" class="hover:text-ink">
-            Lihat Website Publik ↗
+
+        <div class="space-y-2 border-t border-hairline p-3.5">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-[38px] items-center justify-between rounded-[var(--radius-md)] px-3 text-xs font-medium text-ink-secondary hover:bg-subtle hover:text-ink"
+          >
+            <span>Lihat Website Publik</span>
+            <span aria-hidden="true">↗</span>
           </a>
+          <button
+            type="button"
+            data-admin-logout
+            class="flex min-h-[38px] w-full items-center justify-between rounded-[var(--radius-md)] px-3 text-xs font-semibold text-[var(--color-status-danger-text)] hover:bg-[var(--color-status-danger-bg)] cursor-pointer"
+          >
+            <span>Keluar</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
       </aside>
 
-      <!-- Main Column -->
-      <div class="flex min-w-0 flex-1 flex-col">
-        <header class="flex h-14 items-center justify-between border-b border-hairline bg-surface px-4 lg:px-6">
-          <div class="flex items-center gap-3">
-            <a href="/admin" class="font-display text-base font-semibold text-ink lg:hidden">
-              ChiKopi Admin
+      <!-- Mobile Admin Drawer -->
+      <div
+        id="admin-mobile-drawer"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu navigasi admin"
+        class="fixed inset-0 z-50 lg:hidden"
+      >
+        <button
+          id="admin-drawer-backdrop"
+          type="button"
+          tabindex="-1"
+          aria-label="Tutup menu admin"
+          class="fixed inset-0 border-0 bg-ink/45 p-0 backdrop-blur-[1px]"
+        />
+        <div class="relative z-10 flex h-full w-76 max-w-[85vw] flex-col border-r border-hairline bg-surface shadow-[var(--shadow-overlay)]">
+          <div class="flex h-14 items-center justify-between border-b border-hairline px-4">
+            <a href="/admin" class="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+              <span class="flex h-7 w-7 items-center justify-center rounded-[var(--radius-md)] bg-accent text-xs font-bold text-ink-inverse">
+                C
+              </span>
+              <span>ChiKopi Admin</span>
             </a>
-            <h1 class="hidden text-sm font-semibold text-ink-secondary lg:block">{title}</h1>
+            <button
+              id="admin-drawer-close"
+              type="button"
+              aria-label="Tutup menu admin"
+              class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink-secondary hover:bg-subtle hover:text-ink"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" x2="6" y1="6" y2="18" />
+                <line x1="6" x2="18" y1="6" y2="18" />
+              </svg>
+            </button>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="border-b border-hairline bg-subtle/40 px-4 py-3">
+            <p class="text-sm font-semibold text-ink">{userName}</p>
+            <div class="mt-1 flex items-center gap-2">
+              <Badge tone="neutral">{userRole}</Badge>
+              <a href="/admin/profile" class="text-xs font-medium text-accent hover:underline">
+                Pengaturan Profil
+              </a>
+            </div>
+          </div>
+
+          <nav aria-label="Navigasi admin mobile" class="flex-1 space-y-4 overflow-y-auto p-3.5">
+            {
+              groups.map((group) => {
+                const items = visibleNav.filter((i) => i.group === group);
+                if (items.length === 0) return null;
+                return (
+                  <div>
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                      {group}
+                    </p>
+                    <div class="mt-1 space-y-0.5">
+                      {items.map((item) => {
+                        const active = isActive(item.href);
+                        return (
+                          <a
+                            href={item.href}
+                            class={`flex min-h-[44px] items-center justify-between rounded-[var(--radius-md)] px-3 text-sm transition-colors ${
+                              active
+                                ? "bg-accent-soft font-semibold text-accent-hover"
+                                : "font-medium text-ink-secondary hover:bg-subtle hover:text-ink"
+                            }`}
+                          >
+                            <span>{item.label}</span>
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                class="h-1.5 w-1.5 rounded-full bg-accent"
+                              />
+                            )}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </nav>
+
+          <div class="space-y-2 border-t border-hairline p-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex min-h-[44px] items-center justify-between rounded-[var(--radius-md)] border border-hairline px-3 text-xs font-medium text-ink-secondary hover:bg-subtle hover:text-ink"
+            >
+              <span>Lihat Website Publik</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <button
+              type="button"
+              data-admin-logout
+              class="flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-status-danger-bg)] px-3 text-xs font-semibold text-[var(--color-status-danger-text)] cursor-pointer"
+            >
+              Keluar dari Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-hairline bg-surface/95 px-3 backdrop-blur-sm lg:h-15 lg:px-6">
+          <div class="flex min-w-0 items-center gap-2">
+            <button
+              id="admin-drawer-open"
+              type="button"
+              aria-label="Buka menu navigasi admin"
+              aria-expanded="false"
+              aria-controls="admin-mobile-drawer"
+              class="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-ink hover:bg-subtle lg:hidden"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="7" y2="7" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="15" y1="17" y2="17" />
+              </svg>
+            </button>
+            <h1 class="truncate font-display text-base font-semibold text-ink lg:font-sans lg:text-sm lg:font-semibold lg:text-ink-secondary">
+              {title}
+            </h1>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2 sm:gap-3">
             <span class="hidden text-sm font-medium text-ink sm:inline">{userName}</span>
             <Badge tone="neutral">{userRole}</Badge>
             <a
               href="/admin/profile"
-              class="text-xs font-medium text-ink-secondary hover:text-ink"
+              class="inline-flex min-h-[36px] items-center rounded-[var(--radius-md)] px-2.5 text-xs font-semibold text-ink-secondary hover:bg-subtle hover:text-ink"
             >
               Profil
             </a>
           </div>
         </header>
 
-        <main id="admin-main" class="mx-auto w-full max-w-[1360px] flex-1 p-4 lg:p-6">
+        <main id="admin-main" class="mx-auto w-full max-w-[1360px] flex-1 p-4 pb-10 lg:p-6">
           <slot />
         </main>
       </div>
     </div>
+
+    <script is:inline>
+      (() => {
+        const openBtn = document.getElementById("admin-drawer-open");
+        const closeBtn = document.getElementById("admin-drawer-close");
+        const backdrop = document.getElementById("admin-drawer-backdrop");
+        const drawer = document.getElementById("admin-mobile-drawer");
+
+        if (openBtn && closeBtn && backdrop && drawer) {
+          const close = () => {
+            drawer.setAttribute("hidden", "");
+            openBtn.setAttribute("aria-expanded", "false");
+            openBtn.focus();
+          };
+          openBtn.addEventListener("click", () => {
+            drawer.removeAttribute("hidden");
+            openBtn.setAttribute("aria-expanded", "true");
+            closeBtn.focus();
+          });
+          closeBtn.addEventListener("click", close);
+          backdrop.addEventListener("click", close);
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !drawer.hasAttribute("hidden")) close();
+          });
+        }
+
+        document.querySelectorAll("[data-admin-logout]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await fetch("/api/v1/admin/auth/logout", { method: "POST" });
+            } finally {
+              window.location.assign("/admin/login");
+            }
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -29,6 +29,8 @@ const {
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
+const isCartPage = pathname === "/pesan" || pathname.startsWith("/pesan/");
+
 const navItems = [
   { label: "Menu", href: "/menu" },
   { label: "Promo", href: "/promo" },
@@ -38,11 +40,13 @@ const navItems = [
 ];
 
 const mobileBottomItems = [
-  { label: "Beranda", href: "/" },
-  { label: "Menu", href: "/menu" },
-  { label: "Promo", href: "/promo" },
-  { label: "Lokasi", href: "/kontak" },
-];
+  { label: "Beranda", href: "/", icon: "home" },
+  { label: "Menu", href: "/menu", icon: "coffee" },
+  { label: "Promo", href: "/promo", icon: "tag" },
+  { label: "Lokasi", href: "/kontak", icon: "pin" },
+] as const;
+
+const compactStatus = typeof isOpenNow === "boolean" ? (isOpenNow ? "Buka" : "Tutup") : undefined;
 ---
 
 <!doctype html>
@@ -72,20 +76,47 @@ const mobileBottomItems = [
     }
 
     <header class="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
-      <div class="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-        <div class="flex items-center gap-3">
-          <a href="/" class="font-display text-xl font-semibold tracking-tight text-ink">
-            {cafeName}
+      <div class="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-3 px-4 md:h-16 md:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <a
+            href="/"
+            class="inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-ink md:text-[22px]"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="shrink-0 text-accent"
+              aria-hidden="true"
+            >
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" x2="6" y1="2" y2="4" />
+              <line x1="10" x2="10" y1="2" y2="4" />
+              <line x1="14" x2="14" y1="2" y2="4" />
+            </svg>
+            <span class="truncate">{cafeName}</span>
           </a>
           {
             typeof isOpenNow === "boolean" && (
-              <Badge tone={isOpenNow ? "success" : "neutral"} class="hidden sm:inline-flex">
-                {statusLabel || (isOpenNow ? "Buka" : "Tutup")}
-              </Badge>
+              <>
+                <Badge tone={isOpenNow ? "success" : "neutral"} dot class="hidden sm:inline-flex">
+                  {statusLabel || compactStatus}
+                </Badge>
+                <Badge tone={isOpenNow ? "success" : "neutral"} dot class="sm:hidden">
+                  {compactStatus}
+                </Badge>
+              </>
             )
           }
         </div>
 
+        <!-- Desktop Navigation -->
         <nav aria-label="Navigasi utama" class="hidden items-center gap-6 md:flex">
           {
             navItems.map((item) => {
@@ -93,31 +124,115 @@ const mobileBottomItems = [
               return (
                 <a
                   href={item.href}
-                  class={`text-sm font-medium transition-colors ${
-                    active ? "text-accent underline underline-offset-4" : "text-ink-secondary hover:text-ink"
+                  class={`relative py-1 text-sm font-medium transition-colors ${
+                    active ? "text-accent font-semibold" : "text-ink-secondary hover:text-ink"
                   }`}
                 >
                   {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      class="absolute right-0 -bottom-[2px] left-0 h-[2px] rounded-full bg-accent"
+                    />
+                  )}
                 </a>
               );
             })
           }
+          <a
+            href="/pesan"
+            class={`inline-flex min-h-[38px] items-center gap-2 rounded-[var(--radius-pill)] border px-3.5 text-sm font-semibold transition-colors ${
+              isCartPage
+                ? "border-accent bg-accent text-ink-inverse"
+                : "border-[var(--color-border-strong)] bg-surface text-ink hover:border-accent hover:text-accent"
+            }`}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>Pre-Order</span>
+            <span
+              data-cart-count
+              hidden
+              class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[11px] leading-none font-bold text-ink-inverse tabular-nums"
+            >
+              0
+            </span>
+          </a>
         </nav>
 
-        <button
-          id="mobile-menu-open"
-          type="button"
-          aria-label="Buka menu navigasi"
-          aria-expanded="false"
-          aria-controls="mobile-nav-drawer"
-          class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink hover:bg-subtle md:hidden"
-        >
-          <span aria-hidden="true" class="text-lg">☰</span>
-        </button>
+        <!-- Mobile Right Controls -->
+        <div class="flex items-center gap-1 md:hidden">
+          <a
+            href="/pesan"
+            aria-label="Keranjang Pre-Order"
+            class="relative inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink hover:bg-subtle"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span
+              data-cart-count
+              hidden
+              class="absolute top-1.5 right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1 py-0.5 text-[10px] leading-none font-bold text-ink-inverse tabular-nums"
+            >
+              0
+            </span>
+          </a>
+
+          <button
+            id="mobile-menu-open"
+            type="button"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink hover:bg-subtle"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="4" x2="20" y1="7" y2="7" />
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="14" y1="17" y2="17" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Mobile Navigation Drawer (lightweight vanilla JS) -->
+    <!-- Mobile Navigation Drawer -->
     <div
       id="mobile-nav-drawer"
       hidden
@@ -131,40 +246,154 @@ const mobileBottomItems = [
         type="button"
         tabindex="-1"
         aria-label="Tutup menu navigasi"
-        class="fixed inset-0 bg-ink/40 border-0 p-0"
+        class="fixed inset-0 border-0 bg-ink/45 p-0 backdrop-blur-[1px]"
       />
-      <div class="relative z-10 ml-auto flex h-full w-72 flex-col bg-surface p-5 shadow-[var(--shadow-overlay)]">
-        <div class="flex items-center justify-between border-b border-hairline pb-3">
-          <span class="font-display text-lg font-semibold text-ink">{cafeName}</span>
+      <div class="relative z-10 ml-auto flex h-full w-80 max-w-[85vw] flex-col border-l border-hairline bg-canvas p-5 shadow-[var(--shadow-overlay)]">
+        <div class="flex items-center justify-between border-b border-hairline pb-4">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-lg font-semibold text-ink">{cafeName}</span>
+            {
+              typeof isOpenNow === "boolean" && (
+                <Badge tone={isOpenNow ? "success" : "neutral"} dot>
+                  {compactStatus}
+                </Badge>
+              )
+            }
+          </div>
           <button
             id="mobile-menu-close"
             type="button"
             aria-label="Tutup menu"
-            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink-secondary hover:bg-subtle"
+            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] text-ink-secondary hover:bg-subtle hover:text-ink"
           >
-            ✕
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" x2="6" y1="6" y2="18" />
+              <line x1="6" x2="18" y1="6" y2="18" />
+            </svg>
           </button>
         </div>
-        <nav aria-label="Navigasi mobile" class="mt-4 flex flex-col gap-1">
+
+        {
+          statusLabel && (
+            <p class="mt-3 rounded-[var(--radius-md)] border border-hairline bg-subtle/60 px-3 py-2 text-xs text-ink-secondary">
+              Status hari ini: <strong class="font-semibold text-ink">{statusLabel}</strong>
+            </p>
+          )
+        }
+
+        <nav aria-label="Navigasi mobile" class="mt-4 flex flex-1 flex-col gap-1">
+          <a
+            href="/"
+            class={`flex min-h-[48px] items-center justify-between rounded-[var(--radius-md)] px-3.5 text-base font-medium transition-colors ${
+              pathname === "/"
+                ? "bg-accent-soft font-semibold text-accent-hover"
+                : "text-ink hover:bg-subtle"
+            }`}
+          >
+            <span>Beranda</span>
+            <span aria-hidden="true" class="text-xs text-ink-muted">→</span>
+          </a>
           {
-            navItems.map((item) => (
-              <a
-                href={item.href}
-                class="flex min-h-[44px] items-center rounded-[var(--radius-md)] px-3 text-base font-medium text-ink hover:bg-subtle"
-              >
-                {item.label}
-              </a>
-            ))
+            navItems.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <a
+                  href={item.href}
+                  class={`flex min-h-[48px] items-center justify-between rounded-[var(--radius-md)] px-3.5 text-base font-medium transition-colors ${
+                    active
+                      ? "bg-accent-soft font-semibold text-accent-hover"
+                      : "text-ink hover:bg-subtle"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden="true" class="text-xs text-ink-muted">→</span>
+                </a>
+              );
+            })
           }
         </nav>
+
+        <div class="border-t border-hairline pt-4">
+          <a
+            href="/pesan"
+            class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-ink-inverse hover:bg-accent-hover"
+          >
+            <span>Keranjang Pre-Order</span>
+            <span
+              data-cart-count
+              hidden
+              class="inline-flex min-w-[20px] items-center justify-center rounded-full bg-surface px-1.5 py-0.5 text-[11px] font-bold text-accent-hover tabular-nums"
+            >
+              0
+            </span>
+          </a>
+        </div>
       </div>
     </div>
 
-    <main id="main-content" class="flex-1 pb-20 md:pb-0">
+    <main id="main-content" class="flex-1 pb-24 md:pb-0">
       <slot />
     </main>
 
     <slot name="floating-cart" />
+
+    <!-- Global Toast Feedback -->
+    <div
+      id="cart-toast"
+      role="status"
+      aria-live="polite"
+      hidden
+      class="fixed top-16 right-4 left-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[var(--radius-md)] border border-ink/10 bg-inverse px-4 py-3 text-sm text-ink-inverse shadow-[var(--shadow-overlay)] md:top-auto md:right-6 md:bottom-6 md:left-auto"
+    >
+      <span id="cart-toast-text" class="truncate font-medium">Ditambahkan ke pre-order</span>
+      <a
+        href="/pesan"
+        class="shrink-0 rounded-[var(--radius-sm)] bg-accent px-2.5 py-1 text-xs font-semibold text-ink-inverse hover:bg-accent-hover"
+      >
+        Lihat →
+      </a>
+    </div>
+
+    <!-- Mobile Floating Cart Summary Bar -->
+    {
+      !isCartPage && (
+        <div
+          id="mobile-floating-cart"
+          hidden
+          class="fixed right-3 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-3 z-30 md:hidden"
+        >
+          <a
+            href="/pesan"
+            class="flex min-h-[48px] items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-inverse px-4 py-2.5 text-ink-inverse shadow-[var(--shadow-overlay)]"
+          >
+            <div class="flex items-center gap-2.5 text-sm">
+              <span
+                id="mobile-cart-qty"
+                class="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink-inverse tabular-nums"
+              >
+                0
+              </span>
+              <span id="mobile-cart-total" class="font-semibold tabular-nums">
+                Rp 0
+              </span>
+            </div>
+            <span class="text-xs font-semibold tracking-wide text-accent-soft uppercase">
+              Lanjut Pre-Order →
+            </span>
+          </a>
+        </div>
+      )
+    }
 
     <!-- Mobile Thumb-Zone Bottom Bar -->
     <nav
@@ -179,11 +408,41 @@ const mobileBottomItems = [
             return (
               <a
                 href={item.href}
-                class={`flex min-h-[48px] items-center justify-center text-xs font-semibold transition-colors ${
+                class={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
                   active ? "text-accent" : "text-ink-secondary hover:text-ink"
                 }`}
               >
-                {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    class="absolute top-0 right-5 left-5 h-[2px] rounded-b-full bg-accent"
+                  />
+                )}
+                {item.icon === "home" && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5" />
+                    <path d="M5 9.5V20h14V9.5" />
+                  </svg>
+                )}
+                {item.icon === "coffee" && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                  </svg>
+                )}
+                {item.icon === "tag" && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2H2v10l9.29 9.29a2.4 2.4 0 0 0 3.42 0l6.58-6.58a2.4 2.4 0 0 0 0-3.42L12 2Z" />
+                    <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
+                  </svg>
+                )}
+                {item.icon === "pin" && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                )}
+                <span>{item.label}</span>
               </a>
             );
           })
@@ -191,46 +450,212 @@ const mobileBottomItems = [
       </div>
     </nav>
 
-    <footer class="border-t border-hairline bg-subtle/50 py-10 text-sm text-ink-secondary">
-      <div class="mx-auto flex max-w-[1160px] flex-col justify-between gap-6 px-4 md:flex-row md:items-center md:px-6 lg:px-8">
-        <div>
-          <p class="font-display text-lg font-semibold text-ink">{cafeName}</p>
-          <p class="mt-1 text-xs text-ink-muted">Kopi, minuman, dan pastry hangat setiap hari.</p>
+    <footer class="border-t border-hairline bg-inverse py-12 text-sm text-ink-inverse pb-24 md:pb-12">
+      <div class="mx-auto grid max-w-[1160px] gap-8 px-4 md:grid-cols-12 md:px-6 lg:px-8">
+        <div class="md:col-span-5">
+          <a href="/" class="inline-flex items-center gap-2 font-display text-2xl font-semibold text-ink-inverse">
+            <span>{cafeName}</span>
+          </a>
+          <p class="mt-2.5 max-w-[38ch] text-sm leading-relaxed text-ink-inverse/75">
+            Seduhan kopi pilihan, minuman segar, dan pastry hangat yang dipanggang setiap pagi untuk jeda harimu.
+          </p>
         </div>
-        <div class="flex flex-wrap gap-5 text-xs font-medium">
-          <a href="/menu" class="hover:text-ink">Menu</a>
-          <a href="/promo" class="hover:text-ink">Promo</a>
-          <a href="/tentang" class="hover:text-ink">Tentang</a>
-          <a href="/kontak" class="hover:text-ink">Kontak</a>
-          <a href="/kebijakan-privasi" class="hover:text-ink">Kebijakan Privasi</a>
+
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-2 md:col-span-7 md:justify-items-end">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-inverse/60">
+              Jelajahi
+            </p>
+            <ul class="mt-3 space-y-2.5 text-sm">
+              <li><a href="/menu" class="text-ink-inverse/85 hover:text-ink-inverse">Daftar Menu</a></li>
+              <li><a href="/promo" class="text-ink-inverse/85 hover:text-ink-inverse">Promo Berjalan</a></li>
+              <li><a href="/galeri" class="text-ink-inverse/85 hover:text-ink-inverse">Galeri Ruang</a></li>
+              <li><a href="/tentang" class="text-ink-inverse/85 hover:text-ink-inverse">Cerita Kami</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-inverse/60">
+              Layanan
+            </p>
+            <ul class="mt-3 space-y-2.5 text-sm">
+              <li><a href="/pesan" class="text-ink-inverse/85 hover:text-ink-inverse">Pre-Order / Pickup</a></li>
+              <li><a href="/kontak" class="text-ink-inverse/85 hover:text-ink-inverse">Lokasi & Jam Buka</a></li>
+              <li><a href="/kebijakan-privasi" class="text-ink-inverse/85 hover:text-ink-inverse">Kebijakan Privasi</a></li>
+            </ul>
+          </div>
         </div>
+      </div>
+
+      <div class="mx-auto mt-10 max-w-[1160px] border-t border-ink-inverse/15 px-4 pt-6 text-xs text-ink-inverse/60 md:px-6 lg:px-8">
+        <p>© {new Date().getFullYear()} {cafeName}. Disajikan hangat setiap hari.</p>
       </div>
     </footer>
 
     <script is:inline>
       (() => {
+        // Mobile Drawer
         const openBtn = document.getElementById("mobile-menu-open");
         const closeBtn = document.getElementById("mobile-menu-close");
         const backdrop = document.getElementById("mobile-menu-backdrop");
         const drawer = document.getElementById("mobile-nav-drawer");
-        if (!openBtn || !closeBtn || !backdrop || !drawer) return;
 
-        const close = () => {
-          drawer.setAttribute("hidden", "");
-          openBtn.setAttribute("aria-expanded", "false");
-          openBtn.focus();
+        if (openBtn && closeBtn && backdrop && drawer) {
+          const close = () => {
+            drawer.setAttribute("hidden", "");
+            openBtn.setAttribute("aria-expanded", "false");
+            openBtn.focus();
+          };
+          openBtn.addEventListener("click", () => {
+            drawer.removeAttribute("hidden");
+            openBtn.setAttribute("aria-expanded", "true");
+            closeBtn.focus();
+          });
+          closeBtn.addEventListener("click", close);
+          backdrop.addEventListener("click", close);
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !drawer.hasAttribute("hidden")) close();
+          });
+        }
+
+        // Global Pre-Order Cart Sync & Quick-Add
+        const CART_KEY = "chikopi_cart_v1";
+        const fmtIdr = (n) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
+        let toastTimer = null;
+
+        const readCart = () => {
+          try {
+            const raw = window.localStorage.getItem(CART_KEY);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
         };
 
-        openBtn.addEventListener("click", () => {
-          drawer.removeAttribute("hidden");
-          openBtn.setAttribute("aria-expanded", "true");
-          closeBtn.focus();
+        const writeCart = (items) => {
+          window.localStorage.setItem(CART_KEY, JSON.stringify(items));
+          window.dispatchEvent(new CustomEvent("chikopi:cart-updated", { detail: items }));
+        };
+
+        const renderCartIndicators = (items) => {
+          const totalQty = items.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
+          const totalPrice = items.reduce(
+            (sum, i) => sum + (Number(i.unitPriceIdr) || 0) * (Number(i.quantity) || 0),
+            0,
+          );
+
+          document.querySelectorAll("[data-cart-count]").forEach((el) => {
+            el.textContent = String(totalQty);
+            if (totalQty > 0) {
+              el.removeAttribute("hidden");
+            } else {
+              el.setAttribute("hidden", "");
+            }
+          });
+
+          const floating = document.getElementById("mobile-floating-cart");
+          const qtyEl = document.getElementById("mobile-cart-qty");
+          const totalEl = document.getElementById("mobile-cart-total");
+          if (floating && qtyEl && totalEl) {
+            if (totalQty > 0) {
+              qtyEl.textContent = String(totalQty);
+              totalEl.textContent = fmtIdr(totalPrice);
+              floating.removeAttribute("hidden");
+            } else {
+              floating.setAttribute("hidden", "");
+            }
+          }
+        };
+
+        const showToast = (msg) => {
+          const toast = document.getElementById("cart-toast");
+          const textEl = document.getElementById("cart-toast-text");
+          if (!toast || !textEl) return;
+          textEl.textContent = msg;
+          toast.removeAttribute("hidden");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toast.setAttribute("hidden", "");
+          }, 3200);
+        };
+
+        const addItem = ({ productId, variantId, productName, variantName, unitPriceIdr, quantity, itemNotes }) => {
+          const cart = readCart();
+          const idx = cart.findIndex((c) => c.productId === productId && c.variantId === variantId);
+          if (idx >= 0) {
+            cart[idx].quantity = Math.min(50, (cart[idx].quantity || 1) + quantity);
+            if (itemNotes) cart[idx].itemNotes = itemNotes;
+          } else {
+            cart.push({
+              productId,
+              variantId,
+              productName,
+              variantName,
+              unitPriceIdr,
+              quantity: Math.min(50, Math.max(1, quantity)),
+              ...(itemNotes ? { itemNotes } : {}),
+            });
+          }
+          writeCart(cart);
+          showToast(`${productName} ditambahkan`);
+        };
+
+        document.addEventListener("click", (e) => {
+          const target = e.target instanceof Element ? e.target : null;
+          if (!target) return;
+
+          const quickBtn = target.closest("[data-add-to-cart]");
+          if (quickBtn && !quickBtn.hasAttribute("disabled")) {
+            const productId = Number(quickBtn.getAttribute("data-product-id"));
+            const productName = quickBtn.getAttribute("data-product-name") || "Menu";
+            const unitPriceIdr = Number(quickBtn.getAttribute("data-product-price") || "0");
+            if (productId > 0) {
+              addItem({
+                productId,
+                variantId: null,
+                productName,
+                variantName: null,
+                unitPriceIdr,
+                quantity: 1,
+              });
+            }
+            return;
+          }
+
+          const detailBtn = target.closest("#detail-add-to-cart");
+          if (detailBtn && !detailBtn.hasAttribute("disabled")) {
+            const productId = Number(detailBtn.getAttribute("data-product-id"));
+            const productName = detailBtn.getAttribute("data-product-name") || "Menu";
+            const rawVariantId = detailBtn.getAttribute("data-variant-id");
+            const variantId = rawVariantId ? Number(rawVariantId) : null;
+            const variantName = detailBtn.getAttribute("data-variant-name") || null;
+            const unitPriceIdr = Number(detailBtn.getAttribute("data-price") || "0");
+            const qtyInput = document.getElementById("detail-qty-value");
+            const quantity = qtyInput ? Number(qtyInput.textContent || "1") : 1;
+            const notesInput = document.getElementById("item-notes");
+            const itemNotes = notesInput && "value" in notesInput ? String(notesInput.value).trim() : "";
+
+            if (productId > 0) {
+              addItem({
+                productId,
+                variantId,
+                productName,
+                variantName,
+                unitPriceIdr,
+                quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+                itemNotes,
+              });
+            }
+          }
         });
-        closeBtn.addEventListener("click", close);
-        backdrop.addEventListener("click", close);
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && !drawer.hasAttribute("hidden")) close();
+
+        window.addEventListener("chikopi:cart-updated", (e) => {
+          const items = Array.isArray(e.detail) ? e.detail : readCart();
+          renderCartIndicators(items);
         });
+
+        renderCartIndicators(readCart());
       })();
     </script>
   </body>

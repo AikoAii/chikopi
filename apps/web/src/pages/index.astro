@@ -1,5 +1,5 @@
 ---
-import { formatWibDateTime } from "@chikopi/shared";
+import { formatIdr, formatWibDateTime } from "@chikopi/shared";
 import Badge from "../components/ui/Badge.astro";
 import Button from "../components/ui/Button.astro";
 import MenuItemRow from "../components/ui/MenuItemRow.astro";
@@ -31,15 +31,23 @@ const announcementText =
     ? bootstrap.announcementBanner.contentJson.text
     : null;
 
+const todayHours = bootstrap.openStatus.todayHours;
+const todayScheduleText = todayHours?.isOpen
+  ? `${todayHours.day} • ${todayHours.openTime}–${todayHours.closeTime} WIB`
+  : todayHours
+    ? `${todayHours.day} • Tutup`
+    : "Buka Setiap Hari";
+
+const hasConfiguredAddress =
+  Boolean(settings?.address) && !settings?.address?.includes("belum dikonfigurasi");
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CafeOrCoffeeShop",
   name: cafeName,
   url: Astro.url.origin,
   ...(settings?.phoneNumber ? { telephone: settings.phoneNumber } : {}),
-  ...(settings?.address && !settings.address.includes("belum dikonfigurasi")
-    ? { address: settings.address }
-    : {}),
+  ...(hasConfiguredAddress ? { address: settings?.address } : {}),
   servesCuisine: ["Coffee", "Pastry"],
   hasMenu: `${Astro.url.origin}/menu`,
 };
@@ -58,72 +66,169 @@ const jsonLd = {
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <!-- 1. Editorial Hero -->
-  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-12 md:px-6 md:pt-12 md:pb-16 lg:px-8">
-    <div class="grid items-center gap-8 md:grid-cols-12">
-      <div class="md:col-span-7">
-        <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"}>
-          {bootstrap.openStatus.statusLabel}
-        </Badge>
-        <h1 class="mt-4 font-display text-[2rem] leading-[1.12] font-semibold tracking-tight text-ink md:text-[3.25rem]">
+  <!-- 1. Asymmetric Editorial Hero -->
+  <section class="mx-auto max-w-[1160px] px-4 pt-7 pb-12 md:px-6 md:pt-12 md:pb-16 lg:px-8">
+    <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="editorial-eyebrow">{todayScheduleText}</span>
+          <span aria-hidden="true" class="text-ink-muted">·</span>
+          <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"} dot>
+            {bootstrap.openStatus.statusLabel}
+          </Badge>
+        </div>
+
+        <h1 class="mt-4 font-display text-[2.125rem] leading-[1.08] font-semibold tracking-tight text-ink sm:text-[2.75rem] lg:text-[3.375rem]">
           {heroJson.headline ?? "Seduhan Hangat untuk Setiap Jeda Harimu"}
         </h1>
-        <p class="mt-4 max-w-[55ch] text-base leading-relaxed text-ink-secondary md:text-[17px]">
+
+        <p class="mt-4 max-w-[50ch] text-[15px] leading-relaxed text-ink-secondary sm:text-[17px]">
           {heroJson.subheadline ??
             "Kopi pilihan, minuman segar, dan pastry yang dipanggang setiap pagi—siap dinikmati di tempat atau diambil tanpa antre."}
         </p>
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <Button href="/menu" variant="primary" size="lg">
+
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <Button href="/menu" variant="primary" size="lg" class="w-full sm:w-auto">
             {heroJson.ctaText ?? "Jelajahi Menu"}
           </Button>
-          <Button href="/kontak" variant="secondary" size="lg">
+          <Button href="/kontak" variant="secondary" size="lg" class="w-full sm:w-auto">
             Lokasi & Jam Buka
           </Button>
         </div>
       </div>
 
-      <div class="md:col-span-5">
-        <div class="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-subtle aspect-[4/3] md:aspect-[4/5]">
-          {
-            heroJson.heroImageUrl ? (
-              <img
-                src={heroJson.heroImageUrl}
-                alt={heroJson.heroImageAlt ?? `Suasana ${cafeName}`}
-                width={640}
-                height={800}
-                loading="eager"
-                fetchpriority="high"
-                class="h-full w-full object-cover"
-              />
-            ) : (
-              <div class="flex h-full w-full items-center justify-center p-6 text-center text-sm text-ink-muted">
-                Foto suasana {cafeName}
+      <div class="lg:col-span-5">
+        {
+          heroJson.heroImageUrl ? (
+            <figure class="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface p-2">
+              <div class="overflow-hidden rounded-[var(--radius-md)] aspect-[4/3] lg:aspect-[4/5]">
+                <img
+                  src={heroJson.heroImageUrl}
+                  alt={heroJson.heroImageAlt ?? `Suasana ${cafeName}`}
+                  width={640}
+                  height={800}
+                  loading="eager"
+                  fetchpriority="high"
+                  class="h-full w-full object-cover"
+                />
               </div>
-            )
-          }
+              <figcaption class="flex items-center justify-between px-2 pt-2.5 pb-1 text-xs text-ink-secondary">
+                <span class="font-display italic">Disajikan hangat setiap hari</span>
+                <span class="editorial-eyebrow">{cafeName}</span>
+              </figcaption>
+            </figure>
+          ) : (
+            <aside
+              aria-label="Kartu Menu Hari Ini"
+              class="rounded-[var(--radius-lg)] border border-hairline bg-linen-grid p-4 sm:p-5"
+            >
+              <div class="rounded-[var(--radius-md)] border border-hairline bg-surface p-5 sm:p-6">
+                <div class="flex items-center justify-between border-b border-hairline pb-3">
+                  <span class="editorial-eyebrow">Edisi Barista • Hari Ini</span>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="text-accent"
+                    aria-hidden="true"
+                  >
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                    <line x1="6" x2="6" y1="2" y2="4" />
+                    <line x1="10" x2="10" y1="2" y2="4" />
+                    <line x1="14" x2="14" y1="2" y2="4" />
+                  </svg>
+                </div>
+
+                <p class="mt-4 font-display text-lg leading-snug italic text-ink">
+                  “Diseduh segar saat kamu pesan, siap diambil di bar tanpa antre.”
+                </p>
+
+                {home.featuredProducts.length > 0 && (
+                  <ul class="mt-5 divide-y divide-hairline border-t border-hairline">
+                    {home.featuredProducts.slice(0, 3).map((item) => (
+                      <li class="py-2.5">
+                        <a
+                          href={`/menu/${item.slug}`}
+                          class="flex items-baseline justify-between gap-3 text-sm transition-colors hover:text-accent"
+                        >
+                          <span class="truncate font-medium text-ink">{item.name}</span>
+                          <span class="shrink-0 tabular-nums font-semibold text-ink-secondary">
+                            {formatIdr(item.basePriceIdr)}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div class="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-secondary">
+                  <span>Pre-order pickup</span>
+                  <a href="/pesan" class="font-semibold text-accent hover:underline">
+                    Lihat Keranjang →
+                  </a>
+                </div>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Editorial Craft Ledger Strip -->
+  <section class="border-y border-hairline bg-subtle/40">
+    <div class="mx-auto grid max-w-[1160px] divide-y divide-hairline px-4 md:grid-cols-3 md:divide-x md:divide-y-0 md:px-6 lg:px-8">
+      <div class="flex items-baseline gap-3 py-4 md:py-5 md:pr-6">
+        <span class="font-display text-lg italic text-accent">01</span>
+        <div>
+          <p class="text-sm font-semibold text-ink">Seduh Saat Dipesan</p>
+          <p class="text-xs text-ink-secondary">Espresso & manual brew diracik segar per cangkir.</p>
+        </div>
+      </div>
+      <div class="flex items-baseline gap-3 py-4 md:px-6 md:py-5">
+        <span class="font-display text-lg italic text-accent">02</span>
+        <div>
+          <p class="text-sm font-semibold text-ink">Pastry Panggang Pagi</p>
+          <p class="text-xs text-ink-secondary">Croissant dan kudapan hangat dipanggang tiap pagi.</p>
+        </div>
+      </div>
+      <div class="flex items-baseline gap-3 py-4 md:py-5 md:pl-6">
+        <span class="font-display text-lg italic text-accent">03</span>
+        <div>
+          <p class="text-sm font-semibold text-ink">Pre-Order Tanpa Login</p>
+          <p class="text-xs text-ink-secondary">Pesan dari ponsel, bayar santai saat ambil di kasir.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Signature / Featured Menu -->
+  <!-- 3. Signature / Featured Menu -->
   {
     home.featuredProducts.length > 0 && (
-      <section class="border-t border-hairline bg-subtle/40 py-12 md:py-16">
+      <section class="py-12 md:py-16">
         <div class="mx-auto max-w-[1160px] px-4 md:px-6 lg:px-8">
-          <div class="flex items-end justify-between gap-4">
+          <div class="flex items-end justify-between gap-4 border-b border-hairline pb-4">
             <div>
-              <h2 class="font-display text-2xl font-semibold text-ink md:text-3xl">
-                Pilihan Barista
+              <p class="editorial-eyebrow">01 / Pilihan Barista</p>
+              <h2 class="mt-1 font-display text-2xl font-semibold text-ink md:text-3xl">
+                Menu Andalan Hari Ini
               </h2>
-              <p class="mt-1 text-sm text-ink-secondary">Menu signature yang paling sering dipesan.</p>
             </div>
-            <a href="/menu" class="text-sm font-semibold text-accent hover:underline">
-              Lihat Semua →
+            <a
+              href="/menu"
+              class="shrink-0 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              Semua Menu →
             </a>
           </div>
 
-          <div class="mt-6 grid gap-x-8 md:grid-cols-2">
+          <div class="mt-2 grid gap-x-10 md:grid-cols-2">
             {home.featuredProducts.map((item) => (
               <MenuItemRow
                 id={item.id}
@@ -144,28 +249,54 @@ const jsonLd = {
     )
   }
 
-  <!-- 3. Active Promotions (only rendered if >= 1 active) -->
+  <!-- 4. Active Promotions -->
   {
     home.featuredPromotions.length > 0 && (
-      <section class="border-t border-hairline py-12 md:py-16">
+      <section class="border-t border-hairline bg-subtle/35 py-12 md:py-16">
         <div class="mx-auto max-w-[1160px] px-4 md:px-6 lg:px-8">
-          <div class="flex items-end justify-between gap-4">
-            <h2 class="font-display text-2xl font-semibold text-ink md:text-3xl">Promo Berjalan</h2>
-            <a href="/promo" class="text-sm font-semibold text-accent hover:underline">
+          <div class="flex items-end justify-between gap-4 border-b border-hairline pb-4">
+            <div>
+              <p class="editorial-eyebrow">02 / Penawaran Berjalan</p>
+              <h2 class="mt-1 font-display text-2xl font-semibold text-ink md:text-3xl">
+                Promo & Bundling
+              </h2>
+            </div>
+            <a
+              href="/promo"
+              class="shrink-0 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
               Semua Promo →
             </a>
           </div>
-          <div class="mt-6 grid gap-6 md:grid-cols-2">
+
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
             {home.featuredPromotions.map((promo) => (
-              <article class="rounded-[var(--radius-lg)] border border-hairline bg-surface p-6">
-                <div class="flex items-center justify-between gap-2">
-                  {promo.promoCode && <Badge tone="warning">{promo.promoCode}</Badge>}
-                  <span class="text-xs text-ink-muted">
-                    s.d. {formatWibDateTime(promo.endsAt)}
-                  </span>
+              <article class="flex flex-col justify-between rounded-[var(--radius-lg)] border border-hairline bg-surface p-5 sm:p-6">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-hairline pb-3">
+                    {promo.promoCode ? (
+                      <span class="rounded-[var(--radius-sm)] border border-[var(--color-status-warning)]/30 bg-[var(--color-status-warning-bg)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--color-status-warning-text)]">
+                        {promo.promoCode}
+                      </span>
+                    ) : (
+                      <span class="editorial-eyebrow text-accent">Promo Berlaku</span>
+                    )}
+                    <span class="text-xs text-ink-muted tabular-nums">
+                      s.d. {formatWibDateTime(promo.endsAt)}
+                    </span>
+                  </div>
+                  <h3 class="mt-4 font-display text-xl font-semibold text-ink">{promo.title}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{promo.summary}</p>
                 </div>
-                <h3 class="mt-3 font-display text-xl font-semibold text-ink">{promo.title}</h3>
-                <p class="mt-2 text-sm text-ink-secondary">{promo.summary}</p>
+                <div class="mt-5 pt-2">
+                  <a
+                    href="/menu"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                  >
+                    <span>Pesan Menu Promo</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
               </article>
             ))}
           </div>
@@ -174,68 +305,109 @@ const jsonLd = {
     )
   }
 
-  <!-- 4. About Story Snippet -->
-  <section class="border-t border-hairline bg-subtle/30 py-12 md:py-16">
-    <div class="mx-auto grid max-w-[1160px] items-center gap-8 px-4 md:grid-cols-12 md:px-6 lg:px-8">
+  <!-- 5. About Story Spread -->
+  <section class="border-t border-hairline py-12 md:py-16">
+    <div class="mx-auto grid max-w-[1160px] items-center gap-8 px-4 md:grid-cols-12 md:px-6 lg:gap-12 lg:px-8">
       <div class="md:col-span-6">
-        <h2 class="font-display text-2xl font-semibold text-ink md:text-3xl">
+        <p class="editorial-eyebrow">03 / Cerita Kami</p>
+        <h2 class="mt-1.5 font-display text-2xl font-semibold leading-snug text-ink md:text-3xl">
           {aboutJson.headline ?? `Cerita ${cafeName}`}
         </h2>
-        <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-ink-secondary">
+        <p class="mt-4 max-w-[56ch] text-base leading-relaxed text-ink-secondary">
           {aboutJson.body ??
             "Kami percaya secangkir kopi yang baik dimulai dari bahan yang jujur dan ruang singgah yang nyaman."}
         </p>
-        <div class="mt-5">
+        <div class="mt-6">
           <Button href="/tentang" variant="secondary" size="md">
             Baca Cerita Kami
           </Button>
         </div>
       </div>
+
       <div class="md:col-span-6">
-        <div class="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-subtle aspect-[16/10]">
-          {
-            aboutJson.imageUrl ? (
-              <img
-                src={aboutJson.imageUrl}
-                alt={aboutJson.imageAlt ?? `Tentang ${cafeName}`}
-                width={800}
-                height={500}
-                loading="lazy"
-                decoding="async"
-                class="h-full w-full object-cover"
-              />
-            ) : (
-              <div class="flex h-full w-full items-center justify-center text-sm text-ink-muted">
-                Ruang seduh {cafeName}
+        {
+          aboutJson.imageUrl ? (
+            <div class="overflow-hidden rounded-[var(--radius-lg)] border border-hairline bg-surface p-2">
+              <div class="overflow-hidden rounded-[var(--radius-md)] aspect-[16/10]">
+                <img
+                  src={aboutJson.imageUrl}
+                  alt={aboutJson.imageAlt ?? `Tentang ${cafeName}`}
+                  width={800}
+                  height={500}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
               </div>
-            )
-          }
-        </div>
+            </div>
+          ) : (
+            <div class="rounded-[var(--radius-lg)] border border-hairline bg-linen-grid p-4 sm:p-6">
+              <div class="grid grid-cols-2 gap-3 rounded-[var(--radius-md)] border border-hairline bg-surface p-4 sm:gap-4 sm:p-5">
+                <div class="border-b border-hairline pb-3">
+                  <p class="editorial-eyebrow text-accent">Biji Pilihan</p>
+                  <p class="mt-1 font-display text-base font-semibold text-ink">100% Arabica & House Blend</p>
+                </div>
+                <div class="border-b border-hairline pb-3">
+                  <p class="editorial-eyebrow text-accent">Gula & Susu</p>
+                  <p class="mt-1 font-display text-base font-semibold text-ink">Aren Lokal & Susu Segar</p>
+                </div>
+                <div class="pt-1">
+                  <p class="editorial-eyebrow text-accent">Pastry</p>
+                  <p class="mt-1 font-display text-base font-semibold text-ink">Butter Panggang Pagi</p>
+                </div>
+                <div class="pt-1">
+                  <p class="editorial-eyebrow text-accent">Suasana</p>
+                  <p class="mt-1 font-display text-base font-semibold text-ink">Nyaman untuk Kerja</p>
+                </div>
+              </div>
+            </div>
+          )
+        }
       </div>
     </div>
   </section>
 
-  <!-- 5. Location & Hours Quick Card -->
-  <section class="border-t border-hairline py-12 md:py-16">
+  <!-- 6. Location & Operating Hours -->
+  <section class="border-t border-hairline bg-subtle/40 py-12 md:py-16">
     <div class="mx-auto max-w-[1160px] px-4 md:px-6 lg:px-8">
-      <div class="flex flex-col justify-between gap-6 rounded-[var(--radius-lg)] border border-hairline bg-surface p-6 md:flex-row md:items-center md:p-8">
-        <div>
-          <h2 class="font-display text-2xl font-semibold text-ink">Kunjungi {cafeName}</h2>
-          <p class="mt-2 text-sm text-ink-secondary">
-            {settings?.address ?? "Lihat alamat lengkap dan jam operasional kami."}
+      <div class="grid gap-6 rounded-[var(--radius-lg)] border border-hairline bg-surface p-6 md:grid-cols-12 md:items-center md:p-8">
+        <div class="md:col-span-7">
+          <p class="editorial-eyebrow">Kunjungi Bar Seduh</p>
+          <h2 class="mt-1.5 font-display text-2xl font-semibold text-ink md:text-3xl">
+            Singgah di {cafeName}
+          </h2>
+          <p class="mt-2.5 max-w-[50ch] text-sm leading-relaxed text-ink-secondary">
+            {hasConfiguredAddress
+              ? settings?.address
+              : "Cek alamat lengkap, rute Google Maps, dan jam operasional kami untuk kunjungan atau pengambilan pre-order."}
           </p>
+          <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+            {
+              settings?.googleMapsUrl && (
+                <Button href={settings.googleMapsUrl} variant="primary" size="md" class="w-full sm:w-auto">
+                  Buka di Maps
+                </Button>
+              )
+            }
+            <Button href="/kontak" variant="secondary" size="md" class="w-full sm:w-auto">
+              Jam Buka & Kontak
+            </Button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-3">
-          {
-            settings?.googleMapsUrl && (
-              <Button href={settings.googleMapsUrl} variant="primary" size="md">
-                Buka di Maps
-              </Button>
-            )
-          }
-          <Button href="/kontak" variant="secondary" size="md">
-            Jam Buka & Kontak
-          </Button>
+
+        <div class="rounded-[var(--radius-md)] border border-hairline bg-canvas p-4 md:col-span-5">
+          <div class="flex items-center justify-between border-b border-hairline pb-2.5">
+            <span class="editorial-eyebrow">Jadwal Hari Ini</span>
+            <Badge tone={bootstrap.openStatus.isOpenNow ? "success" : "neutral"} dot>
+              {bootstrap.openStatus.isOpenNow ? "Buka" : "Tutup"}
+            </Badge>
+          </div>
+          <p class="mt-3 font-display text-lg font-semibold text-ink tabular-nums">
+            {todayScheduleText}
+          </p>
+          <p class="mt-1 text-xs text-ink-secondary">
+            Pre-order tersedia selama jam operasional untuk diambil langsung di kasir.
+          </p>
         </div>
       </div>
     </div>

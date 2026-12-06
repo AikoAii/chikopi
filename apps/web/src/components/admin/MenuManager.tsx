@@ -56,18 +56,18 @@ export function MenuManager({ initialProducts, userRole }: MenuManagerProps) {
         </output>
       )}
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="search"
           placeholder="Cari menu..."
           value={search}
           onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
-          class="min-h-[40px] w-full max-w-xs rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3 text-sm"
+          class="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3.5 text-base sm:max-w-xs sm:text-sm"
         />
         {canEdit && (
           <a
             href="/admin/menu/new"
-            class="inline-flex min-h-[40px] items-center rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-ink-inverse hover:bg-accent-hover"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-ink-inverse hover:bg-accent-hover"
           >
             + Tambah Menu
           </a>

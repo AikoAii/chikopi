@@ -28,7 +28,6 @@ const seo = bootstrap.seo.menu;
 const cafeName = settings?.cafeName ?? "ChiKopi";
 const showAdd = settings?.preorderEnabled ?? true;
 
-// Group products by category for editorial index view
 const grouped = new Map<string, { name: string; items: PublicProductSummary[] }>();
 for (const p of products) {
   const existing = grouped.get(p.categorySlug);
@@ -50,42 +49,81 @@ for (const p of products) {
   statusLabel={bootstrap.openStatus.statusLabel}
   cafeName={cafeName}
 >
-  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-12 md:px-6 lg:px-8">
-    <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Daftar Menu</h1>
-    <p class="mt-2 text-sm text-ink-secondary">
-      Pilih minuman atau pastry favoritmu. Ketuk item untuk melihat varian dan detail.
-    </p>
+  <section class="mx-auto max-w-[1160px] px-4 pt-7 pb-14 md:px-6 md:pt-10 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
+      <div>
+        <p class="editorial-eyebrow">Edisi Seduh • {products.length} Menu</p>
+        <h1 class="mt-1 font-display text-3xl font-semibold text-ink md:text-4xl">Daftar Menu</h1>
+        <p class="mt-1.5 max-w-[54ch] text-sm text-ink-secondary">
+          Ketuk nama menu untuk memilih varian & catatan, atau tekan tombol + untuk pre-order cepat.
+        </p>
+      </div>
+      <a
+        href="/pesan"
+        class="hidden items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent sm:inline-flex"
+      >
+        <span>Lihat Keranjang</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
 
     <!-- Search Bar -->
-    <form method="get" action="/menu" class="mt-6 flex gap-2">
+    <form method="get" action="/menu" class="mt-5 flex gap-2">
       {kategori && <input type="hidden" name="kategori" value={kategori} />}
       <label for="menu-search" class="sr-only">Cari menu</label>
-      <input
-        id="menu-search"
-        type="search"
-        name="q"
-        value={q}
-        placeholder="Cari kopi, matcha, croissant..."
-        class="min-h-[44px] flex-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted"
-      />
+      <div class="relative flex-1">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-muted"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="menu-search"
+          type="search"
+          name="q"
+          value={q}
+          placeholder="Cari kopi, matcha, croissant..."
+          class="min-h-[46px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface pr-3.5 pl-10 text-base text-ink placeholder:text-ink-muted"
+        />
+      </div>
       <button
         type="submit"
-        class="min-h-[44px] rounded-[var(--radius-md)] bg-accent px-5 text-sm font-semibold text-ink-inverse hover:bg-accent-hover"
+        class="min-h-[46px] shrink-0 rounded-[var(--radius-md)] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-colors hover:bg-accent-hover cursor-pointer"
       >
         Cari
       </button>
+      {
+        (q || kategori) && (
+          <a
+            href="/menu"
+            class="inline-flex min-h-[46px] shrink-0 items-center rounded-[var(--radius-md)] border border-hairline bg-surface px-3.5 text-xs font-semibold text-ink-secondary hover:text-ink"
+          >
+            Reset
+          </a>
+        )
+      }
     </form>
 
     <!-- Sticky Category Chips -->
     <div
-      class="sticky top-14 z-20 -mx-4 mt-5 flex gap-2 overflow-x-auto border-b border-hairline bg-canvas/95 px-4 py-3 backdrop-blur-sm md:mx-0 md:px-0"
+      class="scrollbar-none sticky top-14 z-20 -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto border-b border-hairline bg-canvas/95 px-4 py-3 backdrop-blur-sm md:top-16 md:mx-0 md:px-0"
     >
       <a
         href={q ? `/menu?q=${encodeURIComponent(q)}` : "/menu"}
-        class={`shrink-0 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+        class={`inline-flex min-h-[38px] shrink-0 snap-start items-center rounded-[var(--radius-pill)] px-4 text-xs font-semibold transition-colors ${
           !kategori
             ? "bg-accent text-ink-inverse"
-            : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+            : "border border-hairline bg-surface text-ink-secondary hover:border-[var(--color-border-strong)] hover:text-ink"
         }`}
       >
         Semua
@@ -97,10 +135,10 @@ for (const p of products) {
           return (
             <a
               href={href}
-              class={`shrink-0 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+              class={`inline-flex min-h-[38px] shrink-0 snap-start items-center rounded-[var(--radius-pill)] px-4 text-xs font-semibold transition-colors ${
                 active
                   ? "bg-accent text-ink-inverse"
-                  : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+                  : "border border-hairline bg-surface text-ink-secondary hover:border-[var(--color-border-strong)] hover:text-ink"
               }`}
             >
               {cat.name}
@@ -116,17 +154,22 @@ for (const p of products) {
         products.length === 0 ? (
           <EmptyState
             title={q ? `Menu "${q}" tidak ditemukan` : "Belum ada menu tersedia"}
-            description="Coba kata kunci lain atau lihat semua kategori menu kami."
+            description="Coba kata kunci lain atau tampilkan semua kategori menu kami."
             actionLabel="Tampilkan Semua Menu"
             actionHref="/menu"
           />
         ) : (
           [...grouped.entries()].map(([, group]) => (
             <section>
-              <h2 class="font-display text-xl font-semibold text-ink border-b border-hairline pb-2">
-                {group.name}
-              </h2>
-              <div class="grid gap-x-8 md:grid-cols-2">
+              <div class="flex items-baseline justify-between border-b border-hairline pb-2.5">
+                <h2 class="font-display text-xl font-semibold text-ink md:text-2xl">
+                  {group.name}
+                </h2>
+                <span class="text-xs font-medium text-ink-muted tabular-nums">
+                  {group.items.length} menu
+                </span>
+              </div>
+              <div class="grid gap-x-10 md:grid-cols-2">
                 {group.items.map((item) => (
                   <MenuItemRow
                     id={item.id}

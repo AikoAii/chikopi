@@ -17,11 +17,17 @@ const cafeName = settings?.cafeName ?? "ChiKopi";
   statusLabel={bootstrap.openStatus.statusLabel}
   cafeName={cafeName}
 >
-  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
-    <h1 class="font-display text-3xl font-semibold text-ink">Pre-Order / Pickup</h1>
-    <p class="mt-2 text-sm text-ink-secondary">
-      Kirim rincian pesanan tanpa perlu login; pembayaran dilakukan saat pengambilan di kasir.
-    </p>
+  <section class="mx-auto max-w-[1160px] px-4 pt-7 pb-16 md:px-6 md:pt-10 lg:px-8">
+    <div class="border-b border-hairline pb-5">
+      <p class="editorial-eyebrow">Ambil di Bar • Tanpa Login</p>
+      <h1 class="mt-1 font-display text-3xl font-semibold text-ink md:text-4xl">
+        Pre-Order / Pickup
+      </h1>
+      <p class="mt-1.5 max-w-[54ch] text-sm text-ink-secondary">
+        Kirim rincian pesanan langsung ke barista. Pembayaran dilakukan santai di kasir saat pengambilan.
+      </p>
+    </div>
+
     <div class="mt-8">
       <PreOrderCheckout
         client:load

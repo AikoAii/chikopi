@@ -29,8 +29,15 @@
     background-color: var(--color-bg-canvas);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(154, 59, 30, 0.12);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-hover);
   }
 
   h1,
@@ -47,6 +54,30 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.editorial-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tactile warm dot-grid / linen grain surface for editorial frames */
+.bg-linen-grid {
+  background-color: var(--color-bg-subtle);
+  background-image: radial-gradient(rgba(92, 77, 68, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .skip-link {

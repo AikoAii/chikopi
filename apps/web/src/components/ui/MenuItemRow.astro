@@ -32,47 +32,79 @@ const detailHref = `/menu/${slug}`;
 ---
 
 <article
-  class={`flex items-start gap-3.5 border-b border-hairline py-4 ${!isAvailable ? "opacity-65" : ""}`}
+  class={`group flex items-start gap-3.5 border-b border-hairline py-4 transition-colors sm:gap-4 sm:py-5 ${
+    !isAvailable ? "opacity-65" : ""
+  }`}
 >
-  <a href={detailHref} class="shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-subtle">
+  <a
+    href={detailHref}
+    class="relative shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-hairline bg-linen-grid"
+  >
     {
       imageUrl ? (
         <img
           src={imageUrl}
           alt={imageAlt || name}
-          width={88}
-          height={88}
+          width={92}
+          height={92}
           loading="lazy"
           decoding="async"
-          class="h-[88px] w-[88px] object-cover"
+          class="h-[84px] w-[84px] object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:h-[92px] sm:w-[92px]"
         />
       ) : (
-        <div class="flex h-[88px] w-[88px] items-center justify-center text-xs text-ink-muted">
-          ChiKopi
+        <div
+          class="flex h-[84px] w-[84px] flex-col items-center justify-center gap-1 text-ink-secondary/75 sm:h-[92px] sm:w-[92px]"
+          aria-hidden="true"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" x2="6" y1="2" y2="4" />
+            <line x1="10" x2="10" y1="2" y2="4" />
+            <line x1="14" x2="14" y1="2" y2="4" />
+          </svg>
+          <span class="font-display text-[10px] italic tracking-wide text-ink-muted">ChiKopi</span>
         </div>
       )
     }
   </a>
 
-  <div class="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
     <div>
       <div class="flex flex-wrap items-center gap-1.5">
         <a
           href={detailHref}
-          class="font-sans text-base font-semibold text-ink hover:text-accent transition-colors"
+          class="font-display text-[17px] leading-snug font-semibold text-ink transition-colors hover:text-accent"
         >
           {name}
         </a>
         {isFeatured && <Badge tone="info">Signature</Badge>}
-        {!isAvailable && <Badge tone="danger">Habis Hari Ini</Badge>}
+        {!isAvailable && <Badge tone="danger">Habis</Badge>}
       </div>
-      <p class="mt-1 line-clamp-2 text-sm text-ink-secondary">{shortDescription}</p>
+      <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-secondary">{shortDescription}</p>
     </div>
 
-    <div class="mt-1 flex items-center justify-between gap-2">
-      <span class="tabular-nums text-sm font-semibold text-ink">
-        {formatIdr(priceIdr)}
-      </span>
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <div class="flex items-baseline gap-2">
+        <span class="tabular-nums text-[15px] font-semibold text-ink">
+          {formatIdr(priceIdr)}
+        </span>
+        <a
+          href={detailHref}
+          class="text-xs font-medium text-ink-muted underline-offset-2 hover:text-accent hover:underline sm:hidden"
+        >
+          Detail
+        </a>
+      </div>
 
       {
         showAddButton && (
@@ -84,9 +116,23 @@ const detailHref = `/menu/${slug}`;
             data-product-name={name}
             data-product-price={priceIdr}
             aria-label={`Tambah ${name} ke pre-order`}
-            class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface text-lg font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            class="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-surface px-2.5 text-sm font-semibold text-ink transition-all hover:border-accent hover:bg-accent-soft hover:text-accent-hover active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            +
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" x2="12" y1="5" y2="19" />
+              <line x1="5" x2="19" y1="12" y2="12" />
+            </svg>
+            <span class="hidden text-xs sm:inline">Tambah</span>
           </button>
         )
       }

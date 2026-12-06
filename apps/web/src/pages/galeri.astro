@@ -36,10 +36,16 @@ const tabs = [
   statusLabel={bootstrap.openStatus.statusLabel}
   cafeName={cafeName}
 >
-  <section class="mx-auto max-w-[1160px] px-4 pt-8 pb-16 md:px-6 lg:px-8">
-    <h1 class="font-display text-3xl font-semibold text-ink md:text-4xl">Galeri</h1>
+  <section class="mx-auto max-w-[1160px] px-4 pt-7 pb-16 md:px-6 md:pt-10 lg:px-8">
+    <div class="border-b border-hairline pb-5">
+      <p class="editorial-eyebrow">Dokumentasi Ruang & Sajian</p>
+      <h1 class="mt-1 font-display text-3xl font-semibold text-ink md:text-4xl">Galeri</h1>
+      <p class="mt-1.5 text-sm text-ink-secondary">
+        Potret keseharian di bar seduh, sudut duduk, dan sajian harian {cafeName}.
+      </p>
+    </div>
 
-    <div class="mt-5 flex flex-wrap gap-2">
+    <div class="scrollbar-none -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
       {
         tabs.map((tab) => {
           const active = category === tab.key;
@@ -47,10 +53,10 @@ const tabs = [
           return (
             <a
               href={href}
-              class={`rounded-[var(--radius-pill)] px-4 py-2 text-xs font-semibold transition-colors ${
+              class={`inline-flex min-h-[38px] shrink-0 snap-start items-center rounded-[var(--radius-pill)] px-4 text-xs font-semibold transition-colors ${
                 active
                   ? "bg-accent text-ink-inverse"
-                  : "border border-hairline bg-subtle text-ink-secondary hover:text-ink"
+                  : "border border-hairline bg-surface text-ink-secondary hover:border-[var(--color-border-strong)] hover:text-ink"
               }`}
             >
               {tab.label}
